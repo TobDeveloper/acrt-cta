@@ -211,19 +211,3 @@ python -m pytest tests -q
 ```
 
 The tests run the whole pipeline against a fake API and the strategy on synthetic data, so they need no internet and no key.
-
-## 11. Letting Claude run the pipeline
-
-Claude's sandbox can only reach domains you allow. To let Claude run this for you, add these under claude.ai → Settings → Capabilities:
-
-```
-pro-api.coingecko.com
-api.binance.com
-data-api.binance.vision
-fapi.binance.com
-api.kucoin.com
-api.hyperliquid.xyz
-query1.finance.yahoo.com
-query2.finance.yahoo.com
-fc.yahoo.com
-```
