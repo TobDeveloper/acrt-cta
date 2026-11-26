@@ -1,0 +1,28 @@
+market,asset_class,canonical,note
+hyna:1000PEPE,crypto,PEPE,same coin as kPEPE (1000x contract)
+hyna:LIGHTER,crypto,LIGHTER,Lighter exchange token
+hyna:GOLD,commodity,GOLD,gold
+hyna:SILVER,commodity,SILVER,silver
+mkts:EUR,fx,EUR,EUR/USD
+xyz:TTF,commodity,TTF,Dutch TTF natural gas
+xyz:URANIUM,commodity,URANIUM,uranium
+para:10Y,rates,US10Y,US 10-year rate (category 'rates')
+para:2Y,rates,US2Y,US 2-year rate (category 'rates')
+para:30Y,rates,US30Y,US 30-year rate (category 'rates')
+km:USBOND,rates,USBOND,US Treasury bond
+mkts:BVIV,volatility,BVIV,bitcoin implied volatility index
+xyz:IBOV,equity_index,IBOV,Brazil Ibovespa
+km:JPN225,equity_index,JP225,Nikkei 225
+flx:USA100,equity_index,NASDAQ100,US 100 = Nasdaq-100
+abcd:USA500,equity_index,SP500,S&P 500 (licensed deployment)
+mkts:SEMI,equity_index,SEMI,semiconductor sector index
+mkts:USENERGY,equity_index,USENERGY,US energy sector index
+mkts:GLDMINE,equity_index,GLDMINE,gold miners index
+xyz:AMEC,equity,AMEC,Advanced Micro-Fabrication Equipment (China)
+para:CAMBRICON,equity,CAMBRICON,Cambricon Technologies
+xyz:CATL,equity,CATL,CATL (battery maker)
+xyz:INNOLIGHT,equity,INNOLIGHT,Zhongji Innolight
+para:NAVER,equity,NAVER,Naver
+xyz:TENCENT,equity,TENCENT,Tencent
+mkts:XIAOMI,equity,XIAOMI,Xiaomi
+xyz:YMTC,pre_ipo,YMTC,Yangtze Memory (not publicly listed)

@@ -1,0 +1,507 @@
+instrument,asset_class,include,listed,hl_coin,hl_volume_24h,hl_multiplier,hl_category,hl_delisted,binance_perp,binance_volume_24h,binance_multiplier,coingecko_id,coingecko_rwa_id,binance_spot,kucoin_spot,yahoo,notes
+2Z,crypto,1,1,2Z,1155096,1.0,,0,,,,doublezero,,2ZUSDT,2Z-USDT,,
+AAOI,equity,1,1,xyz:AAOI,952848,1.0,stocks,0,,,,,applied-optoelectronics,,,AAOI,
+AAPL,equity,1,1,xyz:AAPL,21687892,1.0,stocks,0,,,,,apple,,,AAPL,
+AAVE,crypto,1,1,AAVE,9431281,1.0,,0,,,,aave,,AAVEUSDT,AAVE-USDT,,
+ADA,crypto,1,1,ADA,5689818,1.0,,0,,,,cardano,,ADAUSDT,ADA-USDT,,
+AERO,crypto,1,1,AERO,1081997,1.0,,0,,,,aero,,AEROUSDT,AERO-USDT,,
+AMD,equity,1,1,xyz:AMD,27379785,1.0,stocks,0,,,,,amd,,,AMD,
+AMZN,equity,1,1,xyz:AMZN,4572309,1.0,stocks,0,,,,,amazon,,,AMZN,
+ANT,equity,1,1,xyz:ANT,155512530,1.0,stocks,0,,,,,anthropic,,,ANT,
+ANTH,pre_ipo,0,0,io:ANTH,6806607,1.0,preipo,,,,,,,,,,perp-only history; not found in latest discovery
+ARB,crypto,1,1,ARB,1978791,1.0,,0,,,,arbitrum,,ARBUSDT,ARB-USDT,,
+ARM,equity,1,1,xyz:ARM,2828684,1.0,stocks,0,,,,,arm-holdings-plc,,,ARM,
+ASML,equity,1,1,xyz:ASML,1895635,1.0,stocks,0,,,,,asml-holding-nv,,,ASML,
+AVAX,crypto,1,1,AVAX,1475294,1.0,,0,,,,avalanche-2,,AVAXUSDT,AVAX-USDT,,
+AVGO,equity,1,1,xyz:AVGO,1898932,1.0,stocks,0,,,,,broadcom,,,AVGO,
+BABA,equity,1,1,xyz:BABA,2422607,1.0,stocks,0,,,,,alibaba,,,BABA,
+BB,equity,1,1,xyz:BB,1155333,1.0,stocks,0,,,,,blackberry,,,BB,
+BE,equity,1,1,xyz:BE,2428315,1.0,stocks,0,,,,,bloom-energy,,,BE,
+BIGTIME,crypto,1,1,BIGTIME,3020538,1.0,,0,,,,big-time,,BIGTIMEUSDT,BIGTIME-USDT,,
+BLUR,crypto,1,1,BLUR,1381792,1.0,,0,,,,blur,,BLURUSDT,BLUR-USDT,,
+BNB,crypto,1,1,BNB,4923413,1.0,,0,,,,binancecoin,,BNBUSDT,BNB-USDT,,
+BRENT,commodity,1,1,xyz:BRENTOIL,57732612,1.0,commodities,0,,,,,,,,BZ=F,
+BTC,crypto,1,1,BTC,2401898200,1.0,,0,,,,bitcoin,,BTCUSDT,BTC-USDT,,
+CASHCAT,crypto,1,1,CASHCAT,1425352,1.0,,0,,,,cash-cat,,,CASHCAT-USDT,,
+CBRS,equity,1,1,xyz:CBRS,2552730,1.0,stocks,0,,,,,cerebras-systems,,,CBRS,
+CHIP,crypto,1,1,CHIP,1590538,1.0,,0,,,,chip-2,,CHIPUSDT,CHIP-USDT,,
+COIN,equity,1,1,xyz:COIN,3049984,1.0,stocks,0,,,,,coinbase,,,COIN,
+COPPER,commodity,1,1,xyz:COPPER,7146954,1.0,commodities,0,,,,,,,,HG=F,
+COST,equity,1,1,xyz:COST,1554135,1.0,stocks,0,,,,,costco,,,COST,
+CRCL,equity,1,1,xyz:CRCL,9383232,1.0,stocks,0,,,,,circle-internet-group,,,CRCL,
+CRV,crypto,1,1,CRV,2611708,1.0,,0,,,,curve-dao-token,,CRVUSDT,CRV-USDT,,
+CRWV,equity,1,1,xyz:CRWV,5991877,1.0,stocks,0,,,,,coreweave,,,CRWV,
+CXMT,equity,1,1,xyz:CXMT,14280893,1.0,stocks,0,,,,,,,,CXMT,
+DELL,equity,1,1,xyz:DELL,4662513,1.0,stocks,0,,,,,dell,,,DELL,
+DOGE,crypto,1,1,DOGE,3744751,1.0,,0,,,,dogecoin,,DOGEUSDT,DOGE-USDT,,
+DOT,crypto,1,1,DOT,1833348,1.0,,0,,,,polkadot,,DOTUSDT,DOT-USDT,,
+DRAM,equity,1,1,xyz:DRAM,64085624,1.0,stocks,0,,,,,,,,DRAM,
+ENA,crypto,1,1,ENA,16209010,1.0,,0,,,,ethena,,ENAUSDT,ENA-USDT,,
+ETH,crypto,1,1,ETH,503878306,1.0,,0,,,,ethereum,,ETHUSDT,ETH-USDT,,
+ETHFI,crypto,1,1,ETHFI,1115292,1.0,,0,,,,ether-fi,,ETHFIUSDT,ETHFI-USDT,,
+EUR,fx,0,0,xyz:EUR,1700978,1.0,fx,,,,,,,,,EURUSD=X,not found in latest discovery
+EWY,equity,0,0,xyz:EWY,33866249,1.0,stocks,,,,,,,,,EWY,not found in latest discovery
+EWZ,equity,1,1,xyz:EWZ,1009649,1.0,stocks,0,,,,,,,,EWZ,
+FARTCOIN,crypto,1,1,FARTCOIN,2927055,1.0,,0,,,,fartcoin,,,FARTCOIN-USDT,,
+FET,crypto,1,1,FET,1526471,1.0,,0,,,,fetch-ai,,FETUSDT,FET-USDT,,
+GIGADEV,equity,1,1,xyz:GIGADEV,2106442,1.0,stocks,0,,,,,,,,GIGADEV,
+GOLD,commodity,0,0,xyz:GOLD,100107487,1.0,commodities,,,,,,gold,,,GC=F,not found in latest discovery
+GOOGL,equity,1,1,xyz:GOOGL,37954805,1.0,stocks,0,,,,,alphabet-class-a,,,GOOGL,
+GRAM,crypto,1,1,GRAM,2979997,1.0,,0,,,,the-open-network,,GRAMUSDT,GRAM-USDT,,
+HOOD,equity,1,1,xyz:HOOD,5806400,1.0,stocks,0,,,,,robinhood-markets,,,HOOD,
+HYPE,crypto,1,1,HYPE,334809980,1.0,,0,,,,hyperliquid,,HYPEUSDT,HYPE-USDT,,
+HYUNDAI,equity,1,1,xyz:HYUNDAI,2862708,1.0,stocks,0,,,,,,,,HYUNDAI,
+IBM,equity,1,1,xyz:IBM,3422695,1.0,stocks,0,,,,,ibm,,,IBM,
+INIT,crypto,1,1,INIT,5400133,1.0,,0,,,,initia,,INITUSDT,INIT-USDT,,
+INJ,crypto,1,1,INJ,2162800,1.0,,0,,,,injective-protocol,,INJUSDT,INJ-USDT,,
+INTC,equity,1,1,xyz:INTC,10968786,1.0,stocks,0,,,,,intel,,,INTC,
+IREN,equity,1,1,xyz:IREN,3511531,1.0,stocks,0,,,,,iren,,,IREN,
+JP225,equity_index,1,1,xyz:JP225,3504925,1.0,indices,0,,,,,,,,,
+JPY,fx,1,1,xyz:JPY,1649464,1.0,fx,0,,,,,,,,JPY=X,
+JUP,crypto,1,1,JUP,2339803,1.0,,0,,,,jupiter-exchange-solana,,JUPUSDT,JUP-USDT,,
+KIOXIA,equity,1,1,xyz:KIOXIA,8792293,1.0,stocks,0,,,,,,,,KIOXIA,
+KORU,equity,1,1,xyz:KORU,18859416,1.0,stocks,0,,,,,,,,KORU,
+LINK,crypto,1,1,LINK,5087130,1.0,,0,,,,chainlink,,LINKUSDT,LINK-USDT,,
+LIT,crypto,0,0,LIT,13348872,1.0,,,,,,lighter,,,LIT-USDT,,not found in latest discovery
+LITE,equity,1,1,xyz:LITE,1851407,1.0,stocks,0,,,,,lumentum,,,LITE,
+LLY,equity,1,1,xyz:LLY,891746,1.0,stocks,0,,,,,eli-lilly,,,LLY,
+LTC,crypto,1,1,LTC,3905536,1.0,,0,,,,litecoin,,LTCUSDT,LTC-USDT,,
+ME,crypto,1,1,ME,1549730,1.0,,0,,,,magic-eden,,MEUSDT,ME-USDT,,
+META,equity,1,1,xyz:META,13547741,1.0,stocks,0,,,,,meta-platforms,,,META,
+MINIMAX,equity,1,1,xyz:MINIMAX,2888311,1.0,stocks,0,,,,,,,,MINIMAX,
+MON,crypto,1,1,MON,5801819,1.0,,0,,,,monad,,,MON-USDT,,
+MOVE,crypto,1,1,MOVE,3599823,1.0,,0,,,,movement,,MOVEUSDT,MOVE-USDT,,
+MRNA,equity,1,1,xyz:MRNA,1869107,1.0,stocks,0,,,,,moderna,,,MRNA,
+MRVL,equity,1,1,xyz:MRVL,5759484,1.0,stocks,0,,,,,marvell-technology,,,MRVL,
+MSFT,equity,1,1,xyz:MSFT,7525975,1.0,stocks,0,,,,,microsoft,,,MSFT,
+MSTR,equity,1,1,xyz:MSTR,12898613,1.0,stocks,0,,,,,microstrategy,,,MSTR,
+MU,equity,1,1,xyz:MU,94689278,1.0,stocks,0,,,,,micron-technology,,,MU,
+NASDAQ100,equity_index,1,1,xyz:XYZ100,395782489,1.0,indices,0,,,,,,,,^NDX,
+NATGAS,commodity,1,1,xyz:NATGAS,4323917,1.0,commodities,0,,,,,natural-gas-futures,,,NG=F,
+NBIS,equity,1,1,xyz:NBIS,35866720,1.0,stocks,0,,,,,nebius-group,,,NBIS,
+NEAR,crypto,1,1,NEAR,54938628,1.0,,0,,,,near,,NEARUSDT,NEAR-USDT,,
+NFLX,equity,1,1,xyz:NFLX,1148536,1.0,stocks,0,,,,,netflix,,,NFLX,
+NVDA,equity,1,1,xyz:NVDA,201082039,1.0,stocks,0,,,,,nvidia,,,NVDA,
+ONDO,crypto,1,1,ONDO,1674425,1.0,,0,,,,ondo-finance,,ONDOUSDT,ONDO-USDT,,
+ORCL,equity,1,1,xyz:ORCL,3469262,1.0,stocks,0,,,,,oracle,,,ORCL,
+PAXG,crypto,1,1,PAXG,2181955,1.0,,0,,,,pax-gold,,PAXGUSDT,PAXG-USDT,,
+PEPE,crypto,1,1,kPEPE,9075096,1000.0,,0,,,,pepe,,PEPEUSDT,PEPE-USDT,,
+PLATINUM,commodity,1,1,xyz:PLATINUM,10387311,1.0,commodities,0,,,,,,,,PL=F,
+PLTR,equity,1,1,xyz:PLTR,2094665,1.0,stocks,0,,,,,palantir-technologies,,,PLTR,
+PONS,crypto,1,1,PONS,2338456,1.0,,0,,,,pons,,,PONS-USDT,,
+PRL,crypto,1,1,io:PRL,3403189,1.0,crypto,0,,,,,,,PRL-USDT,,no CoinGecko match in top coins
+PUMP,crypto,0,0,PUMP,26334764,1.0,,,,,,pump-fun,,PUMPUSDT,PUMP-USDT,,not found in latest discovery
+PURR,crypto,1,1,PURR,1035299,1.0,,0,,,,purr-2,,,,,
+PURRDAT,equity,1,1,xyz:PURRDAT,1891232,1.0,stocks,0,,,,,,,,PURRDAT,
+RKLB,equity,1,1,xyz:RKLB,3906568,1.0,stocks,0,,,,,rocket-lab,,,RKLB,
+SEI,crypto,1,1,SEI,1194398,1.0,,0,,,,sei-network,,SEIUSDT,SEI-USDT,,
+SHAZ,equity,1,1,xyz:SHAZ,1352597,1.0,stocks,0,,,,,sharonai,,,SHAZ,
+SHIB,crypto,1,1,kSHIB,1762822,1000.0,,0,,,,shiba-inu,,SHIBUSDT,SHIB-USDT,,
+SILVER,commodity,0,0,xyz:SILVER,123871099,1.0,commodities,,,,,,silver,,,SI=F,not found in latest discovery
+SKHX,equity,1,1,xyz:SKHX,427572856,1.0,stocks,0,,,,,,,,SKHX,
+SKHY,equity,1,1,xyz:SKHY,86206807,1.0,stocks,0,,,,,sk-hynix,,,SKHY,
+SKY,crypto,1,1,SKY,2533053,1.0,,0,,,,sky,,SKYUSDT,SKY-USDT,,
+SMSN,equity,1,1,xyz:SMSN,40810944,1.0,stocks,0,,,,,,,,SMSN,
+SNDK,equity,1,1,xyz:SNDK,59594235,1.0,stocks,0,,,,,sandisk,,,SNDK,
+SNXX,equity,1,1,xyz:SNXX,4340435,1.0,stocks,0,,,,,,,,SNXX,
+SOFTBANK,equity,1,1,xyz:SOFTBANK,1330693,1.0,stocks,0,,,,,,,,SOFTBANK,
+SOL,crypto,1,1,SOL,131368217,1.0,,0,,,,solana,,SOLUSDT,SOL-USDT,,
+SOXL,equity,0,0,xyz:SOXL,195888320,1.0,stocks,,,,,,,,,SOXL,not found in latest discovery
+SOXS,etf,1,1,xyz:SOXS,21522900,1.0,,0,,,,,direxion-daily-semi-bear-3x-etf,,,SOXS,
+SP500,equity_index,1,1,xyz:SP500,287500630,1.0,indices,0,,,,,,,,^GSPC,
+SPCX,equity,1,1,xyz:SPCX,58322949,1.0,stocks,0,,,,,spacex,,,SPCX,
+STBL,crypto,1,1,STBL,1855820,1.0,,0,,,,,,,STBL-USDT,,no CoinGecko match in top coins
+STRC,equity,1,1,xyz:STRC,2096756,1.0,stocks,0,,,,,strategy-pp-variable,,,STRC,
+SUI,crypto,0,0,SUI,3966949,1.0,,,,,,sui,,SUIUSDT,SUI-USDT,,not found in latest discovery
+TAO,crypto,1,1,TAO,2302701,1.0,,0,,,,bittensor,,TAOUSDT,TAO-USDT,,
+TRUMP,crypto,1,1,TRUMP,8467682,1.0,,0,,,,official-trump,,TRUMPUSDT,TRUMP-USDT,,
+TRX,crypto,1,1,TRX,2224630,1.0,,0,,,,tron,,TRXUSDT,TRX-USDT,,
+TSLA,equity,1,1,xyz:TSLA,19050925,1.0,stocks,0,,,,,tesla,,,TSLA,
+TSM,equity,1,1,xyz:TSM,4786742,1.0,stocks,0,,,,,taiwan-semiconductor-manufacturing,,,TSM,
+TTWO,equity,1,1,xyz:TTWO,1217010,1.0,stocks,0,,,,,take-two-interactive-software,,,TTWO,
+UNI,crypto,1,1,UNI,5773839,1.0,,0,,,,uniswap,,UNIUSDT,UNI-USDT,,
+UNITREE,equity,1,1,xyz:UNITREE,15056538,1.0,stocks,0,,,,,,,,UNITREE,
+VVV,crypto,1,1,VVV,81604497,1.0,,0,,,,venice-token,,,VVV-USDT,,
+WDC,equity,1,1,xyz:WDC,1373481,1.0,stocks,0,,,,,western-digital,,,WDC,
+WLD,crypto,1,1,WLD,3127839,1.0,,0,,,,worldcoin-wld,,WLDUSDT,WLD-USDT,,
+WTI,commodity,1,1,xyz:CL,60819112,1.0,commodities,0,,,,,crude-oil-wti-futures,,,CL=F,
+XMR,crypto,1,1,XMR,103676072,1.0,,0,,,,monero,,,XMR-USDT,,
+XPL,crypto,1,1,XPL,3170985,1.0,,0,,,,plasma,,XPLUSDT,XPL-USDT,,
+XRP,crypto,1,1,XRP,37235946,1.0,,0,,,,ripple,,XRPUSDT,XRP-USDT,,
+ZEC,crypto,1,1,ZEC,325337830,1.0,,0,,,,zcash,,ZECUSDT,ZEC-USDT,,
+ZHIPU,equity,1,1,xyz:ZHIPU,7700986,1.0,stocks,0,,,,,,,,ZHIPU,
+ZRO,crypto,1,1,ZRO,8460164,1.0,,0,,,,layerzero,,ZROUSDT,ZRO-USDT,,
+0G,crypto,1,1,0G,239311,1.0,,0,,,,zero-gravity,,0GUSDT,0G-USDT,,
+1000PEPE,other,1,1,hyna:1000PEPE,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+10Y,other,1,1,para:10Y,18457,1.0,rates,0,,,,,,,,,asset class unknown - set it by hand
+2Y,other,1,1,para:2Y,16845,1.0,rates,0,,,,,,,,,asset class unknown - set it by hand
+30Y,other,1,1,para:30Y,31,1.0,rates,0,,,,,,,,,asset class unknown - set it by hand
+ACE,crypto,1,1,ACE,33211,1.0,,0,,,,,,ACEUSDT,ACE-USDT,,no CoinGecko match in top coins
+ACN,equity,1,1,xyz:ACN,0,1.0,,1,,,,,accenture,,,ACN,delisted perp (kept for survivorship)
+ADA_crypto,crypto,0,0,ADA,5754700,1.0,,0,,,,cardano,,ADAUSDT,ADA-USDT,,not found in latest discovery
+ADA_other,other,0,0,hyna:ADA,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand; not found in latest discovery
+AI,crypto,1,1,AI,0,1.0,,1,,,,gensyn,,AIUSDT,AI-USDT,,delisted perp (kept for survivorship)
+AI16Z,crypto,1,1,AI16Z,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+AIXBT,crypto,1,1,AIXBT,144375,1.0,,0,,,,aixbt,,AIXBTUSDT,AIXBT-USDT,,
+ALGO,crypto,1,1,ALGO,308697,1.0,,0,,,,algorand,,ALGOUSDT,ALGO-USDT,,
+ALT,crypto,1,1,ALT,86730,1.0,,0,,,,altlayer,,ALTUSDT,ALT-USDT,,
+ALUMINIUM,commodity,1,1,xyz:ALUMINIUM,0,1.0,commodities,1,,,,,,,,,delisted perp (kept for survivorship)
+AMAT,equity,1,1,xyz:AMAT,830673,1.0,stocks,0,,,,,applied-materials,,,AMAT,
+AMEC,other,1,1,xyz:AMEC,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+ANIME,crypto,1,1,ANIME,170592,1.0,,0,,,,anime,,ANIMEUSDT,ANIME-USDT,,
+ANSEM,crypto,1,1,para:ANSEM,230558,1.0,crypto,0,,,,,,,ANSEM-USDT,,no CoinGecko match in top coins
+ANTH_equity,equity,1,1,para:ANTH,114162,1.0,stocks,0,,,,,,,,ANTH,
+ANTH_pre_ipo,pre_ipo,1,1,io:ANTH,5932984,1.0,preipo,0,,,,,,,,,perp-only history
+ANTHROPIC,pre_ipo,1,1,vntl:ANTHROPIC,0,1.0,preipo,1,,,,,,,,,delisted perp (kept for survivorship); perp-only history
+APE,crypto,1,1,APE,111224,1.0,,0,,,,apecoin,,APEUSDT,APE-USDT,,
+APEX,crypto,1,1,APEX,33393,1.0,,0,,,,apex-token-2,,,,,
+APT,crypto,1,1,APT,769240,1.0,,0,,,,aptos,,APTUSDT,APT-USDT,,
+AR,crypto,1,1,AR,130028,1.0,,0,,,,arweave,,ARUSDT,AR-USDT,,
+ARK,crypto,1,1,ARK,0,1.0,,1,,,,ark,,ARKUSDT,,,delisted perp (kept for survivorship)
+ASTER,crypto,1,1,ASTER,757548,1.0,,0,,,,aster-2,,ASTERUSDT,ASTER-USDT,,
+ATOM,crypto,1,1,ATOM,541986,1.0,,0,,,,cosmos,,ATOMUSDT,ATOM-USDT,,
+AVNT,crypto,1,1,AVNT,204827,1.0,,0,,,,avantis,,AVNTUSDT,AVNT-USDT,,
+AXS,crypto,1,1,AXS,67021,1.0,,0,,,,axie-infinity,,AXSUSDT,AXS-USDT,,
+AZTEC,crypto,1,1,AZTEC,50857,1.0,,0,,,,aztec,,,AZTEC-USDT,,
+BABY,crypto,1,1,BABY,844112,1.0,,0,,,,babylon,,BABYUSDT,BABY-USDT,,
+BADGER,crypto,1,1,BADGER,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+BANANA,crypto,1,1,BANANA,49954,1.0,,0,,,,,,BANANAUSDT,BANANA-USDT,,no CoinGecko match in top coins
+BASED,other,1,1,hyna:BASED,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+BCH_crypto,crypto,1,1,BCH,776128,1.0,,0,,,,bitcoin-cash,,BCHUSDT,BCH-USDT,,
+BCH_equity,equity,1,1,hyna:BCH,0,1.0,,1,,,,,banco-de-chile,,,BCH,delisted perp (kept for survivorship)
+BERA,crypto,1,1,BERA,283936,1.0,,0,,,,berachain-bera,,BERAUSDT,BERA-USDT,,
+BIO,crypto,1,1,BIO,76877,1.0,,0,,,,bio-protocol,,BIOUSDT,BIO-USDT,,
+BIOTECH,equity_index,1,1,vntl:BIOTECH,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
+BIRD,equity,1,1,xyz:BIRD,5381,1.0,stocks,0,,,,,smartbird,,,BIRD,
+BLAST,crypto,1,1,BLAST,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+BLZ,crypto,1,1,BLZ,0,1.0,,1,,,,,,,BLZ-USDT,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+BMNR,equity,1,1,xyz:BMNR,270019,1.0,stocks,0,,,,,bitmine-immersion-technologies,,,BMNR,
+BNB_crypto,crypto,0,0,BNB,4964506,1.0,,0,,,,binancecoin,,BNBUSDT,BNB-USDT,,not found in latest discovery
+BNB_other,other,0,0,hyna:BNB,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand; not found in latest discovery
+BNT,crypto,1,1,BNT,0,1.0,,1,,,,bancor,,BNTUSDT,,,delisted perp (kept for survivorship)
+BOME,crypto,1,1,BOME,31829,1.0,,0,,,,book-of-meme,,BOMEUSDT,BOME-USDT,,
+BONK,crypto,1,1,kBONK,392836,1000.0,,0,,,,bonk,,BONKUSDT,BONK-USDT,,
+BOT,equity,1,1,xyz:BOT,229921,1.0,stocks,0,,,,,robostrategy,,,BOT,
+BRETT,crypto,1,1,BRETT,120769,1.0,,0,,,,based-brett,,,BRETT-USDT,,
+BSV,crypto,1,1,BSV,67006,1.0,,0,,,,bitcoin-cash-sv,,,BSV-USDT,,
+BTC_crypto,crypto,0,0,BTC,2479150224,1.0,,0,,,,bitcoin,,BTCUSDT,BTC-USDT,,not found in latest discovery
+BTC_other,other,0,0,hyna:BTC,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand; not found in latest discovery
+BTCD,crypto,1,1,para:BTCD,68480,1.0,crypto,0,,,,,,,,,no CoinGecko match in top coins
+BVIV,other,1,1,mkts:BVIV,247322,1.0,,0,,,,,,,,,asset class unknown - set it by hand
+BX,equity,1,1,xyz:BX,117730,1.0,stocks,0,,,,,blackstone,,,BX,
+CAKE,crypto,1,1,CAKE,403696,1.0,,0,,,,pancakeswap-token,,CAKEUSDT,CAKE-USDT,,
+CAMBRICON_equity,equity,1,1,xyz:CAMBRICON,14023,1.0,stocks,0,,,,,,,,CAMBRICON,
+CAMBRICON_other,other,1,1,para:CAMBRICON,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+CANTO,crypto,1,1,CANTO,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+CAR,other,1,1,cash:CAR,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+CATI,crypto,1,1,CATI,0,1.0,,1,,,,catizen,,CATIUSDT,CATI-USDT,,delisted perp (kept for survivorship)
+CATL,other,1,1,xyz:CATL,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+CC,crypto,1,1,CC,889543,1.0,,0,,,,canton-network,,,CC-USDT,,
+CELO,crypto,1,1,CELO,36090,1.0,,0,,,,celo,,CELOUSDT,CELO-USDT,,
+CFX,crypto,1,1,CFX,113482,1.0,,0,,,,conflux-token,,CFXUSDT,CFX-USDT,,
+CHILLGUY,crypto,1,1,CHILLGUY,0,1.0,,1,,,,,,,CHILLGUY-USDT,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+CIEN,equity,1,1,para:CIEN,22118,1.0,stocks,0,,,,,ciena,,,CIEN,
+CIFR,equity,1,1,para:CIFR,18324,1.0,stocks,0,,,,,cipher-mining,,,CIFR,
+COHR,equity,1,1,para:COHR,353395,1.0,stocks,0,,,,,coherent,,,COHR,
+COMP,crypto,1,1,COMP,89146,1.0,,0,,,,compound-governance-token,,COMPUSDT,COMP-USDT,,
+CORN,commodity,1,1,xyz:CORN,0,1.0,commodities,1,,,,,,,,,delisted perp (kept for survivorship)
+CRDO,equity,1,1,para:CRDO,182395,1.0,stocks,0,,,,,credo-technology-group-holding,,,CRDO,
+CRWD,equity,1,1,xyz:CRWD,743971,1.0,stocks,0,,,,,crowdstrike,,,CRWD,
+CVX,equity,1,1,xyz:CVX,34713,1.0,stocks,0,,,,,chevron,,,CVX,
+CYBER,crypto,1,1,CYBER,0,1.0,,1,,,,cyberconnect,,CYBERUSDT,CYBER-USDT,,delisted perp (kept for survivorship)
+DASH,crypto,1,1,DASH,230149,1.0,,0,,,,dash,,DASHUSDT,DASH-USDT,,
+DEFENSE,equity_index,1,1,vntl:DEFENSE,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
+DKNG,equity,1,1,xyz:DKNG,35929,1.0,stocks,0,,,,,draftkings,,,DKNG,
+DOGE_crypto,crypto,0,0,DOGE,3775351,1.0,,0,,,,dogecoin,,DOGEUSDT,DOGE-USDT,,not found in latest discovery
+DOGE_other,other,0,0,hyna:DOGE,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand; not found in latest discovery
+DOGS,crypto,1,1,kDOGS,0,1000.0,,1,,,,dogs-2,,DOGSUSDT,DOGS-USDT,,delisted perp (kept for survivorship)
+DOOD,crypto,1,1,DOOD,0,1.0,,1,,,,,,,DOOD-USDT,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+DRV,crypto,1,1,para:DRV,1059923,1.0,crypto,0,,,,derive,,,,,
+DXY,fx,1,1,xyz:DXY,0,1.0,fx,1,,,,,,,,DX-Y.NYB,delisted perp (kept for survivorship)
+DYDX,crypto,1,1,DYDX,77088,1.0,,0,,,,dydx-chain,,DYDXUSDT,DYDX-USDT,,
+DYM,crypto,1,1,DYM,92334,1.0,,0,,,,,,DYMUSDT,DYM-USDT,,no CoinGecko match in top coins
+EBAY,equity,1,1,xyz:EBAY,51768,1.0,stocks,0,,,,,ebay,,,EBAY,
+EIGEN,crypto,1,1,EIGEN,164882,1.0,,0,,,,eigenlayer,,EIGENUSDT,EIGEN-USDT,,
+ENA_crypto,crypto,0,0,ENA,16379722,1.0,,0,,,,ethena,,ENAUSDT,ENA-USDT,,not found in latest discovery
+ENA_other,other,0,0,hyna:ENA,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand; not found in latest discovery
+ENERGY,equity_index,1,1,vntl:ENERGY,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
+ENS,crypto,1,1,ENS,102020,1.0,,0,,,,ethereum-name-service,,ENSUSDT,ENS-USDT,,
+ETC,crypto,1,1,ETC,198585,1.0,,0,,,,ethereum-classic,,ETCUSDT,ETC-USDT,,
+ETH_crypto,crypto,0,0,ETH,518446629,1.0,,0,,,,ethereum,,ETHUSDT,ETH-USDT,,not found in latest discovery
+ETH_other,other,0,0,hyna:ETH,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand; not found in latest discovery
+EUR_fx,fx,1,1,xyz:EUR,1666633,1.0,fx,0,,,,,,,,EURUSD=X,
+EUR_other,other,1,1,mkts:EUR,0,1.0,,1,,,,,,,,EURUSD=X,delisted perp (kept for survivorship); asset class unknown - set it by hand
+EWJ,equity,1,1,xyz:EWJ,517362,1.0,stocks,0,,,,,,,,EWJ,
+EWT,equity,1,1,xyz:EWT,310966,1.0,stocks,0,,,,,,,,EWT,
+EWY_equity,equity,1,1,xyz:EWY,33708983,1.0,stocks,0,,,,,,,,EWY,
+EWY_etf,etf,1,1,io:EWY,192239,1.0,,0,,,,,ishares-msci-south-korea-etf,,,EWY,
+FARTCOIN_crypto,crypto,0,0,FARTCOIN,2863261,1.0,,0,,,,fartcoin,,,FARTCOIN-USDT,,not found in latest discovery
+FARTCOIN_other,other,0,0,hyna:FARTCOIN,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand; not found in latest discovery
+FIL,crypto,1,1,FIL,548731,1.0,,0,,,,filecoin,,FILUSDT,FIL-USDT,,
+FLOKI,crypto,1,1,kFLOKI,53163,1000.0,,0,,,,floki,,FLOKIUSDT,FLOKI-USDT,,
+FOGO,crypto,1,1,FOGO,104239,1.0,,0,,,,,,FOGOUSDT,FOGO-USDT,,no CoinGecko match in top coins
+FRIEND,crypto,1,1,FRIEND,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+FTM,crypto,1,1,FTM,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+FTT,crypto,1,1,FTT,0,1.0,,1,,,,,,FTTUSDT,FTT-USDT,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+FXS,crypto,1,1,FXS,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+GALA,crypto,1,1,GALA,188323,1.0,,0,,,,gala,,GALAUSDT,GALA-USDT,,
+GAS_commodity,commodity,1,1,flx:GAS,0,1.0,commodities,1,,,,,,,,,delisted perp (kept for survivorship)
+GAS_crypto,crypto,1,1,GAS,76435,1.0,,0,,,,gas,,GASUSDT,GAS-USDT,,
+GBP,fx,1,1,xyz:GBP,53453,1.0,fx,0,,,,,,,,GBPUSD=X,
+GDX,equity,1,1,para:GDX,145950,1.0,stocks,0,,,,,,,,GDX,
+GEV,equity,1,1,xyz:GEV,87299,1.0,stocks,0,,,,,ge-vernova,,,GEV,
+GLDMINE_equity_index,equity_index,1,1,km:GLDMINE,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
+GLDMINE_other,other,1,1,mkts:GLDMINE,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+GLW,equity,1,1,para:GLW,157434,1.0,stocks,0,,,,,corning,,,GLW,
+GME,equity,1,1,xyz:GME,479273,1.0,stocks,0,,,,,gamestop,,,GME,
+GMT,crypto,1,1,GMT,56264,1.0,,0,,,,stepn,,GMTUSDT,GMT-USDT,,
+GMX,crypto,1,1,GMX,116351,1.0,,0,,,,gmx,,GMXUSDT,GMX-USDT,,
+GOAT,crypto,1,1,GOAT,171374,1.0,,0,,,,,,,GOAT-USDT,,no CoinGecko match in top coins
+GOLD_commodity,commodity,1,1,xyz:GOLD,77743241,1.0,commodities,0,,,,,gold,,,GC=F,
+GOLD_other,other,1,1,hyna:GOLD,0,1.0,,1,,,,,gold,,,GC=F,delisted perp (kept for survivorship); asset class unknown - set it by hand
+GOLDJM,equity_index,1,1,vntl:GOLDJM,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
+GPRO,equity,1,1,io:GPRO,26758,1.0,stocks,0,,,,,gopro,,,GPRO,
+GRASS,crypto,1,1,GRASS,513628,1.0,,0,,,,grass,,,GRASS-USDT,,
+GRIFFAIN,crypto,1,1,GRIFFAIN,65584,1.0,,0,,,,,,,GRIFFAIN-USDT,,no CoinGecko match in top coins
+H100,other,1,1,xyz:H100,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+HBAR,crypto,1,1,HBAR,996277,1.0,,0,,,,hedera-hashgraph,,HBARUSDT,HBAR-USDT,,
+HEMI,crypto,1,1,HEMI,71496,1.0,,0,,,,hemi,,HEMIUSDT,,,
+HIMS,equity,1,1,xyz:HIMS,334992,1.0,stocks,0,,,,,hims-hers-health,,,HIMS,
+HMSTR,crypto,1,1,HMSTR,118533,1.0,,0,,,,,,HMSTRUSDT,HMSTR-USDT,,no CoinGecko match in top coins
+HO,commodity,1,1,xyz:HO,116906,1.0,commodities,0,,,,,,,,,
+HPOS,crypto,1,1,HPOS,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+HYPE_crypto,crypto,0,0,HYPE,342452500,1.0,,0,,,,hyperliquid,,HYPEUSDT,HYPE-USDT,,not found in latest discovery
+HYPE_other,other,0,0,hyna:HYPE,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand; not found in latest discovery
+HYPE2,crypto,1,1,para:HYPE2,0,1.0,crypto,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+HYPER,crypto,1,1,HYPER,77616,1.0,,0,,,,hyperlane,,HYPERUSDT,HYPER-USDT,,
+IBIDEN,equity,1,1,xyz:IBIDEN,0,1.0,stocks,1,,,,,,,,IBIDEN,delisted perp (kept for survivorship)
+IBOV,other,1,1,xyz:IBOV,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+ICE,equity,1,1,xyz:ICE,11800,1.0,stocks,0,,,,,intercontinental-exchange,,,ICE,
+ICP,crypto,1,1,ICP,453914,1.0,,0,,,,internet-computer,,ICPUSDT,ICP-USDT,,
+IGV,equity,1,1,para:IGV,55391,1.0,stocks,0,,,,,,,,IGV,
+ILV,crypto,1,1,ILV,0,1.0,,1,,,,illuvium,,ILVUSDT,ILV-USDT,,delisted perp (kept for survivorship)
+IMX,crypto,1,1,IMX,63370,1.0,,0,,,,immutable-x,,IMXUSDT,IMX-USDT,,
+INFOTECH,equity_index,1,1,vntl:INFOTECH,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
+INNOLIGHT,other,1,1,xyz:INNOLIGHT,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+IO,crypto,1,1,IO,123809,1.0,,0,,,,io,,IOUSDT,IO-USDT,,
+IONQ,equity,1,1,io:IONQ,49615,1.0,stocks,0,,,,,ionq,,,IONQ,
+IOTA,crypto,1,1,IOTA,104133,1.0,,0,,,,iota,,IOTAUSDT,IOTA-USDT,,
+IP_crypto,crypto,1,1,IP,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+IP_equity,equity,1,1,hyna:IP,0,1.0,,1,,,,,international-paper,,,IP,delisted perp (kept for survivorship)
+JELLY,crypto,1,1,JELLY,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+JIO,equity,1,1,xyz:JIO,118787,1.0,stocks,0,,,,,jio-pre-ipo,,,JIO,
+JPN225,other,1,1,km:JPN225,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+JTO,crypto,1,1,JTO,307835,1.0,,0,,,,jito-governance-token,,JTOUSDT,JTO-USDT,,
+KAITO,crypto,1,1,KAITO,191589,1.0,,0,,,,kaito,,KAITOUSDT,KAITO-USDT,,
+KAS,crypto,1,1,KAS,236646,1.0,,0,,,,kaspa,,,KAS-USDT,,
+KR200,equity_index,1,1,xyz:KR200,823179,1.0,indices,0,,,,,,,,,
+KRW,fx,1,1,xyz:KRW,0,1.0,fx,1,,,,,,,,,delisted perp (kept for survivorship)
+KSTR,equity,1,1,xyz:KSTR,119672,1.0,stocks,0,,,,,,,,KSTR,
+KWEB,etf,1,1,cash:KWEB,0,1.0,,1,,,,,kraneshares-csi-china-internet-etf,,,KWEB,delisted perp (kept for survivorship)
+LAUNCHCOIN,crypto,1,1,LAUNCHCOIN,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+LAYER,crypto,1,1,LAYER,281509,1.0,,0,,,,,,LAYERUSDT,LAYER-USDT,,no CoinGecko match in top coins
+LDO,crypto,1,1,LDO,255479,1.0,,0,,,,lido-dao,,LDOUSDT,LDO-USDT,,
+LIGHTER,other,1,1,hyna:LIGHTER,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+LINEA,crypto,1,1,LINEA,85010,1.0,,0,,,,linea,,LINEAUSDT,LINEA-USDT,,
+LINK_crypto,crypto,0,0,LINK,5438478,1.0,,0,,,,chainlink,,LINKUSDT,LINK-USDT,,not found in latest discovery
+LINK_other,other,0,0,hyna:LINK,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand; not found in latest discovery
+LISTA,crypto,1,1,LISTA,0,1.0,,1,,,,lista,,LISTAUSDT,LISTA-USDT,,delisted perp (kept for survivorship)
+LIT_crypto,crypto,1,1,LIT,12942544,1.0,,0,,,,lighter,,,LIT-USDT,,
+LIT_etf,etf,1,1,hyna:LIT,0,1.0,,1,,,,,global-x-lithium-battery-tech-etf,,,LIT,delisted perp (kept for survivorship)
+LOOM,crypto,1,1,LOOM,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+LRCX,equity,1,1,xyz:LRCX,294173,1.0,stocks,0,,,,,lam-research,,,LRCX,
+LTC_crypto,crypto,0,0,LTC,3898224,1.0,,0,,,,litecoin,,LTCUSDT,LTC-USDT,,not found in latest discovery
+LTC_other,other,0,0,hyna:LTC,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand; not found in latest discovery
+LUNC,crypto,1,1,kLUNC,569325,1000.0,,0,,,,terra-luna,,LUNCUSDT,LUNC-USDT,,
+LYTE,equity,1,1,xyz:LYTE,38440,1.0,stocks,0,,,,,,,,LYTE,
+MAG7,equity_index,1,1,vntl:MAG7,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
+MAGS,equity,1,1,xyz:MAGS,35012,1.0,stocks,0,,,,,,,,MAGS,
+MANTA,crypto,1,1,MANTA,70775,1.0,,0,,,,manta-network,,MANTAUSDT,MANTA-USDT,,
+MATIC,crypto,1,1,MATIC,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+MAV,crypto,1,1,MAV,0,1.0,,1,,,,,,MAVUSDT,MAV-USDT,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+MAVIA,crypto,1,1,MAVIA,0,1.0,,1,,,,,,,MAVIA-USDT,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+MEGA,crypto,1,1,MEGA,319381,1.0,,0,,,,megaeth,,MEGAUSDT,MEGA-USDT,,
+MELANIA,crypto,1,1,MELANIA,255129,1.0,,0,,,,melania-meme,,,MELANIA-USDT,,
+MELI,equity,1,1,para:MELI,69083,1.0,stocks,0,,,,,mercadolibre,,,MELI,
+MEME,crypto,1,1,MEME,87962,1.0,,0,,,,memecoin-2,,MEMEUSDT,MEME-USDT,,
+MERL,crypto,1,1,MERL,119876,1.0,,0,,,,merlin-chain,,,MERL-USDT,,
+MET,crypto,1,1,MET,221700,1.0,,0,,,,meteora,,METUSDT,MET-USDT,,
+MEW,crypto,1,1,MEW,0,1.0,,1,,,,cat-in-a-dogs-world,,,MEW-USDT,,delisted perp (kept for survivorship)
+MINA,crypto,1,1,MINA,196253,1.0,,0,,,,mina-protocol,,MINAUSDT,MINA-USDT,,
+MKR,crypto,1,1,MKR,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+MNT,crypto,1,1,MNT,332475,1.0,,0,,,,mantle,,,MNT-USDT,,
+MOODENG,crypto,1,1,MOODENG,693451,1.0,,0,,,,moo-deng,,,MOODENG-USDT,,
+MOONSHOT,equity,1,1,io:MOONSHOT,0,1.0,,1,,,,,moonshot-pre-ipo,,,MOONSHOT,delisted perp (kept for survivorship)
+MORPHO,crypto,1,1,MORPHO,316637,1.0,,0,,,,morpho,,MORPHOUSDT,MORPHO-USDT,,
+MUU,equity,1,1,xyz:MUU,788156,1.0,stocks,0,,,,,,,,MUU,
+MYRO,crypto,1,1,MYRO,0,1.0,,1,,,,,,,MYRO-USDT,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+NAVER,other,1,1,para:NAVER,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+NCLD,equity,1,1,xyz:NCLD,44859,1.0,stocks,0,,,,,,,,NCLD,
+NEIRO,crypto,1,1,kNEIRO,54174,1000.0,,0,,,,neiro-3,,NEIROUSDT,,,
+NEIROETH,crypto,1,1,NEIROETH,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+NEO,crypto,1,1,NEO,72140,1.0,,0,,,,neo,,NEOUSDT,NEO-USDT,,
+NET,equity,1,1,xyz:NET,196153,1.0,stocks,0,,,,,cloudflare,,,NET,
+NFTI,crypto,1,1,NFTI,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+NIFTY,equity_index,1,1,xyz:NIFTY,27439,1.0,indices,0,,,,,,,,,
+NIL,crypto,1,1,NIL,155065,1.0,,0,,,,nillion,,NILUSDT,NIL-USDT,,
+NOK,equity,1,1,xyz:NOK,115915,1.0,stocks,0,,,,,nokia,,,NOK,
+NOT,crypto,1,1,NOT,46367,1.0,,0,,,,notcoin,,NOTUSDT,NOT-USDT,,
+NOW,equity,1,1,xyz:NOW,60461,1.0,stocks,0,,,,,servicenow,,,NOW,
+NTRN,crypto,1,1,NTRN,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+NU,equity,1,1,xyz:NU,0,1.0,stocks,1,,,,,nu,,,NU,delisted perp (kept for survivorship)
+NUCLEAR,equity_index,1,1,vntl:NUCLEAR,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
+NVDL,etf,1,1,io:NVDL,0,1.0,,1,,,,,graniteshares-2x-long-nvda-daily-etf,,,NVDL,delisted perp (kept for survivorship)
+NXPC,crypto,1,1,NXPC,61920,1.0,,0,,,,nexpace,,NXPCUSDT,NXPC-USDT,,
+OAI,pre_ipo,1,1,io:OAI,654732,1.0,preipo,0,,,,,,,,,perp-only history
+OGN,crypto,1,1,OGN,0,1.0,,1,,,,origin-protocol,,OGNUSDT,OGN-USDT,,delisted perp (kept for survivorship)
+OIL,commodity,1,1,flx:OIL,0,1.0,commodities,1,,,,,,,,,delisted perp (kept for survivorship)
+OM,crypto,1,1,OM,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+OMNI,crypto,1,1,OMNI,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+OP,crypto,1,1,OP,230028,1.0,,0,,,,optimism,,OPUSDT,OP-USDT,,
+OPENAI,pre_ipo,1,1,vntl:OPENAI,0,1.0,preipo,1,,,,,,,,,delisted perp (kept for survivorship); perp-only history
+ORBS,crypto,1,1,ORBS,0,1.0,,1,,,,orbs,,,ORBS-USDT,,delisted perp (kept for survivorship)
+ORDI,crypto,1,1,ORDI,56679,1.0,,0,,,,ordinals,,ORDIUSDT,ORDI-USDT,,
+OTHERS,crypto,1,1,para:OTHERS,24695,1.0,crypto,0,,,,,,,,,no CoinGecko match in top coins
+OURA,pre_ipo,1,1,xyz:OURA,5321,1.0,preipo,0,,,,,,,,,perp-only history
+OX,crypto,1,1,OX,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+PALLADIUM,commodity,1,1,xyz:PALLADIUM,731287,1.0,commodities,0,,,,,,,,PA=F,
+PANDORA,crypto,1,1,PANDORA,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+PANW,equity,1,1,xyz:PANW,77316,1.0,stocks,0,,,,,palo-alto-networks,,,PANW,
+PAPER,crypto,1,1,para:PAPER,0,1.0,crypto,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+PENDLE,crypto,1,1,PENDLE,426406,1.0,,0,,,,pendle,,PENDLEUSDT,PENDLE-USDT,,
+PENGU,crypto,1,1,PENGU,454159,1.0,,0,,,,pudgy-penguins,,PENGUUSDT,PENGU-USDT,,
+PEOPLE,crypto,1,1,PEOPLE,57290,1.0,,0,,,,constitutiondao,,PEOPLEUSDT,PEOPLE-USDT,,
+PIXEL,crypto,1,1,PIXEL,0,1.0,,1,,,,,,PIXELUSDT,PIXEL-USDT,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+PNUT,crypto,1,1,PNUT,169492,1.0,,0,,,,peanut-the-squirrel,,PNUTUSDT,PNUT-USDT,,
+POL,crypto,1,1,POL,250448,1.0,,0,,,,polygon-ecosystem-token,,POLUSDT,POL-USDT,,
+POLYX,crypto,1,1,POLYX,91169,1.0,,0,,,,polymesh,,POLYXUSDT,POLYX-USDT,,
+POPCAT,crypto,1,1,POPCAT,390374,1.0,,0,,,,popcat,,,POPCAT-USDT,,
+PROMPT,crypto,1,1,PROMPT,0,1.0,,1,,,,,,,PROMPT-USDT,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+PROVE,crypto,1,1,PROVE,41986,1.0,,0,,,,succinct,,PROVEUSDT,PROVE-USDT,,
+PUMP_crypto,crypto,1,1,PUMP,25224651,1.0,,0,,,,pump-fun,,PUMPUSDT,PUMP-USDT,,
+PUMP_equity,equity,1,1,hyna:PUMP,0,1.0,,1,,,,,propetro-holding,,,PUMP,delisted perp (kept for survivorship)
+PYTH,crypto,1,1,PYTH,140379,1.0,,0,,,,pyth-network,,PYTHUSDT,PYTH-USDT,,
+QCOM,equity,1,1,xyz:QCOM,471235,1.0,stocks,0,,,,,qualcomm,,,QCOM,
+QNT,equity,1,1,xyz:QNT,405271,1.0,stocks,0,,,,,quantinuum,,,QNT,
+RBLX,equity,1,1,xyz:RBLX,0,1.0,,1,,,,,roblox,,,RBLX,delisted perp (kept for survivorship)
+RDDT,equity,1,1,xyz:RDDT,109585,1.0,stocks,0,,,,,reddit,,,RDDT,
+RDNT,crypto,1,1,RDNT,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+RELIANCE,equity,1,1,xyz:RELIANCE,5688,1.0,stocks,0,,,,,,,,RELIANCE,
+RENDER,crypto,1,1,RENDER,886595,1.0,,0,,,,render-token,,RENDERUSDT,RENDER-USDT,,
+REQ,crypto,1,1,REQ,0,1.0,,1,,,,request-network,,REQUSDT,REQ-USDT,,delisted perp (kept for survivorship)
+RESOLV,crypto,1,1,RESOLV,85809,1.0,,0,,,,,,RESOLVUSDT,RESOLV-USDT,,no CoinGecko match in top coins
+REZ,crypto,1,1,REZ,132847,1.0,,0,,,,renzo,,REZUSDT,REZ-USDT,,
+RIVN,equity,1,1,xyz:RIVN,60485,1.0,stocks,0,,,,,rivian-automotive,,,RIVN,
+RLB,crypto,1,1,RLB,0,1.0,,1,,,,rollbit-coin,,,,,delisted perp (kept for survivorship)
+RNDR,crypto,1,1,RNDR,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+ROBOT,equity_index,1,1,vntl:ROBOT,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
+RSR,crypto,1,1,RSR,169514,1.0,,0,,,,reserve-rights-token,,RSRUSDT,RSR-USDT,,
+RTX,equity,1,1,km:RTX,0,1.0,stocks,1,,,,,rtx,,,RTX,delisted perp (kept for survivorship)
+RUNE,crypto,1,1,RUNE,856563,1.0,,0,,,,thorchain,,RUNEUSDT,RUNE-USDT,,
+S,crypto,1,1,S,236552,1.0,,0,,,,sonic-3,,SUSDT,S-USDT,,
+SAGA,crypto,1,1,SAGA,600301,1.0,,0,,,,,,SAGAUSDT,,,no CoinGecko match in top coins
+SAND,crypto,1,1,SAND,119545,1.0,,0,,,,the-sandbox,,SANDUSDT,SAND-USDT,,
+SBE,other,1,1,io:SBE,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+SCR,crypto,1,1,SCR,0,1.0,,1,,,,,,SCRUSDT,SCR-USDT,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+SEMI_equity_index,equity_index,1,1,km:SEMI,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
+SEMI_other,other,1,1,mkts:SEMI,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+SEMIS,equity_index,1,1,vntl:SEMIS,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
+SHEIN,equity,1,1,xyz:SHEIN,88303,1.0,stocks,0,,,,,,,,SHEIN,
+SHIA,crypto,1,1,SHIA,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+SILVER_commodity,commodity,1,1,xyz:SILVER,105577266,1.0,commodities,0,,,,,silver,,,SI=F,
+SILVER_other,other,1,1,hyna:SILVER,0,1.0,,1,,,,,silver,,,SI=F,delisted perp (kept for survivorship); asset class unknown - set it by hand
+SILVERJM,equity_index,1,1,vntl:SILVERJM,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
+SKR,crypto,1,1,SKR,231504,1.0,,0,,,,seeker,,,SKR-USDT,,
+SMALL2000,equity_index,1,1,km:SMALL2000,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
+SMCI,equity,1,1,para:SMCI,222901,1.0,stocks,0,,,,,super-micro-computer,,,SMCI,
+SMH,equity,1,1,xyz:SMH,547626,1.0,stocks,0,,,,,,,,SMH,
+SNAP,equity,1,1,xyz:SNAP,0,1.0,,1,,,,,snap,,,SNAP,delisted perp (kept for survivorship)
+SNOW,equity,1,1,xyz:SNOW,0,1.0,,1,,,,,snowflake,,,SNOW,delisted perp (kept for survivorship)
+SNX,crypto,1,1,SNX,76084,1.0,,0,,,,havven,,SNXUSDT,SNX-USDT,,
+SOFI,equity,1,1,para:SOFI,77874,1.0,stocks,0,,,,,sofi-technologies,,,SOFI,
+SOL_crypto,crypto,0,0,SOL,134359506,1.0,,0,,,,solana,,SOLUSDT,SOL-USDT,,not found in latest discovery
+SOL_other,other,0,0,hyna:SOL,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand; not found in latest discovery
+SOPH,crypto,1,1,SOPH,6042,1.0,,0,,,,,,SOPHUSDT,SOPH-USDT,,no CoinGecko match in top coins
+SOXL_equity,equity,1,1,xyz:SOXL,173355222,1.0,stocks,0,,,,,,,,SOXL,
+SOXL_etf,etf,1,1,io:SOXL,0,1.0,,1,,,,,direxion-daily-semi-bull-3x-etf,,,SOXL,delisted perp (kept for survivorship)
+SOY,commodity,1,1,vntl:SOY,0,1.0,commodities,1,,,,,,,,,delisted perp (kept for survivorship)
+SPACEX,pre_ipo,1,1,vntl:SPACEX,0,1.0,preipo,1,,,,,,,,,delisted perp (kept for survivorship); perp-only history
+SPX,crypto,1,1,SPX,300915,1.0,,0,,,,spx6900,,,SPX-USDT,,
+STABLE,crypto,1,1,STABLE,96576,1.0,,0,,,,stable-2,,,STABLE-USDT,,
+STG,crypto,1,1,STG,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+STRAX,crypto,1,1,STRAX,0,1.0,,1,,,,stratis,,STRAXUSDT,STRAX-USDT,,delisted perp (kept for survivorship)
+STRK,crypto,1,1,STRK,815404,1.0,,0,,,,starknet,,STRKUSDT,STRK-USDT,,
+STX_crypto,crypto,1,1,STX,316180,1.0,,0,,,,blockstack,,STXUSDT,STX-USDT,,
+STX_equity,equity,1,1,para:STX,100357,1.0,stocks,0,,,,,seagate,,,STX,
+SUI_crypto,crypto,1,1,SUI,3752014,1.0,,0,,,,sui,,SUIUSDT,SUI-USDT,,
+SUI_equity,equity,1,1,hyna:SUI,0,1.0,,1,,,,,sun-communities,,,SUI,delisted perp (kept for survivorship)
+SUPER,crypto,1,1,SUPER,175036,1.0,,0,,,,superfarm,,SUPERUSDT,SUPER-USDT,,
+SUSHI,crypto,1,1,SUSHI,95207,1.0,,0,,,,sushi,,SUSHIUSDT,SUSHI-USDT,,
+SYRUP,crypto,1,1,SYRUP,554553,1.0,,0,,,,syrup,,SYRUPUSDT,SYRUP-USDT,,
+TCNT,equity,1,1,io:TCNT,9796,1.0,stocks,0,,,,,,,,TCNT,
+TENCENT_equity,equity,1,1,km:TENCENT,0,1.0,stocks,1,,,,,,,,TENCENT,delisted perp (kept for survivorship)
+TENCENT_other,other,1,1,xyz:TENCENT,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+TER,equity,1,1,para:TER,145894,1.0,stocks,0,,,,,teradyne,,,TER,
+TIA,crypto,1,1,TIA,530060,1.0,,0,,,,celestia,,TIAUSDT,TIA-USDT,,
+TLT,equity,1,1,xyz:TLT,249795,1.0,stocks,0,,,,,,,,TLT,
+TNSR,crypto,1,1,TNSR,11997,1.0,,0,,,,tensor,,TNSRUSDT,TNSR-USDT,,
+TON,crypto,1,1,TON,0,1.0,,1,,,,tokamak-network,,,,,delisted perp (kept for survivorship)
+TOTAL2,crypto,1,1,para:TOTAL2,1197,1.0,crypto,0,,,,,,,,,no CoinGecko match in top coins
+TQQQ,equity,1,1,xyz:TQQQ,153731,1.0,stocks,0,,,,,,,,TQQQ,
+TRB,crypto,1,1,TRB,66635,1.0,,0,,,,tellor,,TRBUSDT,TRB-USDT,,
+TREAD,crypto,1,1,para:TREAD,90691,1.0,crypto,0,,,,tread-fi,,,,,
+TST,crypto,1,1,TST,0,1.0,,1,,,,,,TSTUSDT,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+TTF,other,1,1,xyz:TTF,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+TURBO,crypto,1,1,TURBO,27888,1.0,,0,,,,turbo,,TURBOUSDT,TURBO-USDT,,
+TWST,equity,1,1,xyz:TWST,31376,1.0,stocks,0,,,,,twist-bioscience,,,TWST,
+UMA,crypto,1,1,UMA,42071,1.0,,0,,,,uma,,UMAUSDT,UMA-USDT,,
+UMC,equity,1,1,xyz:UMC,105963,1.0,stocks,0,,,,,united-microelectronics,,,UMC,
+UNIBOT,crypto,1,1,UNIBOT,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+URANIUM,other,1,1,xyz:URANIUM,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+URNM,equity,1,1,xyz:URNM,34315,1.0,stocks,0,,,,,,,,URNM,
+USA100,other,1,1,flx:USA100,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+USA500_equity_index,equity_index,1,1,flx:USA500,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
+USA500_other,other,1,1,abcd:USA500,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+USAR,equity,1,1,xyz:USAR,792217,1.0,stocks,0,,,,,usa-rare-earth,,,USAR,
+USBOND_equity,equity,1,1,mkts:USBOND,0,1.0,stocks,1,,,,,,,,USBOND,delisted perp (kept for survivorship)
+USBOND_other,other,1,1,km:USBOND,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+USELESS,crypto,1,1,USELESS,849655,1.0,,0,,,,useless-3,,,USELESS-USDT,,
+USENERGY_equity_index,equity_index,1,1,km:USENERGY,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
+USENERGY_other,other,1,1,mkts:USENERGY,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+USTC,crypto,1,1,USTC,0,1.0,,1,,,,terrausd,,USTCUSDT,USTC-USDT,,delisted perp (kept for survivorship)
+USTECH,equity_index,1,1,km:USTECH,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
+USUAL,crypto,1,1,USUAL,404829,1.0,,0,,,,usual,,USUALUSDT,USUAL-USDT,,
+VINE,crypto,1,1,VINE,0,1.0,,1,,,,,,,VINE-USDT,,delisted perp (kept for survivorship); no CoinGecko match in top coins
+VIRTUAL,crypto,1,1,VIRTUAL,344854,1.0,,0,,,,virtual-protocol,,VIRTUALUSDT,VIRTUAL-USDT,,
+VIX,equity_index,1,1,xyz:VIX,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
+VOL,equity_index,1,1,xyz:VOL,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
+VST,equity,1,1,para:VST,64558,1.0,stocks,0,,,,,vistra,,,VST,
+W,crypto,1,1,W,341771,1.0,,0,,,,wormhole,,WUSDT,W-USDT,,
+WCT,crypto,1,1,WCT,40123,1.0,,0,,,,connect-token-wct,,WCTUSDT,WCT-USDT,,
+WHEAT,commodity,1,1,xyz:WHEAT,0,1.0,commodities,1,,,,,,,,,delisted perp (kept for survivorship)
+WIF,crypto,1,1,WIF,999353,1.0,,0,,,,dogwifcoin,,WIFUSDT,WIF-USDT,,
+WLFI,crypto,1,1,WLFI,711458,1.0,,0,,,,world-liberty-financial,,WLFIUSDT,WLFI-USDT,,
+XAI,crypto,1,1,XAI,24413,1.0,,0,,,,sideshift-token,,XAIUSDT,XAI-USDT,,
+XBI,equity,1,1,xyz:XBI,10949,1.0,stocks,0,,,,,,,,XBI,
+XIAOMI_equity,equity,1,1,io:XIAOMI,25003,1.0,stocks,0,,,,,,,,XIAOMI,
+XIAOMI_other,other,1,1,mkts:XIAOMI,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+XLE,equity,1,1,xyz:XLE,108524,1.0,stocks,0,,,,,,,,XLE,
+XLM,crypto,1,1,XLM,528429,1.0,,0,,,,stellar,,XLMUSDT,XLM-USDT,,
+XMR_crypto,crypto,0,0,XMR,101346026,1.0,,0,,,,monero,,,XMR-USDT,,not found in latest discovery
+XMR_other,other,0,0,hyna:XMR,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand; not found in latest discovery
+XPL_crypto,crypto,0,0,XPL,3281368,1.0,,0,,,,plasma,,XPLUSDT,XPL-USDT,,not found in latest discovery
+XPL_other,other,0,0,hyna:XPL,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand; not found in latest discovery
+XRP_crypto,crypto,0,0,XRP,37824033,1.0,,0,,,,ripple,,XRPUSDT,XRP-USDT,,not found in latest discovery
+XRP_other,other,0,0,hyna:XRP,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand; not found in latest discovery
+XTEN,crypto,1,1,XTEN,858739,1.0,,0,,,,,,,,,no CoinGecko match in top coins
+YGG,crypto,1,1,YGG,76716,1.0,,0,,,,yield-guild-games,,YGGUSDT,YGG-USDT,,
+YMTC,other,1,1,xyz:YMTC,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand
+YZY,crypto,1,1,YZY,0,1.0,,1,,,,yzy,,,,,delisted perp (kept for survivorship)
+ZEC_crypto,crypto,0,0,ZEC,325288176,1.0,,0,,,,zcash,,ZECUSDT,ZEC-USDT,,not found in latest discovery
+ZEC_other,other,0,0,hyna:ZEC,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand; not found in latest discovery
+ZEN,crypto,1,1,ZEN,66214,1.0,,0,,,,zencash,,ZENUSDT,ZEN-USDT,,
+ZEREBRO,crypto,1,1,ZEREBRO,0,1.0,,1,,,,zerebro,,,ZEREBRO-USDT,,delisted perp (kept for survivorship)
+ZETA,crypto,1,1,ZETA,190306,1.0,,0,,,,zetachain,,,ZETA-USDT,,
+ZK,crypto,1,1,ZK,103153,1.0,,0,,,,zksync,,ZKUSDT,ZK-USDT,,
+ZM,equity,1,1,xyz:ZM,56558,1.0,stocks,0,,,,,zoom,,,ZM,
+ZORA,crypto,1,1,ZORA,70625,1.0,,0,,,,zora,,,ZORA-USDT,,

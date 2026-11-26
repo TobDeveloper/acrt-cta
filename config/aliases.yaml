@@ -1,0 +1,93 @@
+# Symbol aliases used when building the universe.
+#
+# Different venues name the same underlying differently (xyz:GOLD vs XAUUSDT),
+# so every perp market is first mapped to one canonical instrument name here.
+# Edit freely: anything not listed keeps its venue symbol as its name.
+
+canonical:
+  # commodities
+  XAU: GOLD
+  XAUT: GOLD
+  PAXG: GOLD           # only used for TradFi perps; the PAXG crypto perp stays crypto
+  XAG: SILVER
+  XPT: PLATINUM
+  XPD: PALLADIUM
+  CL: WTI
+  USOIL: WTI
+  WTIOIL: WTI
+  UKOIL: BRENT
+  BRENTOIL: BRENT
+  NG: NATGAS
+  HG: COPPER
+  # equity indices
+  NDX: NASDAQ100
+  NAS100: NASDAQ100
+  XYZ100: NASDAQ100
+  SPX: SP500
+  SPX500: SP500
+  US500: SP500
+
+# Yahoo Finance tickers used to backfill history before tokenized/perp data
+# exists. US single stocks default to their own ticker; list exceptions here.
+yahoo:
+  GOLD: GC=F
+  SILVER: SI=F
+  PLATINUM: PL=F
+  PALLADIUM: PA=F
+  WTI: CL=F
+  BRENT: BZ=F
+  NATGAS: NG=F
+  COPPER: HG=F
+  NASDAQ100: ^NDX
+  SP500: ^GSPC
+  DOW: ^DJI
+  RUSSELL2000: ^RUT
+  NIKKEI: ^N225
+  JP225: ^N225
+  IBOV: ^BVSP
+  KOSPI: ^KS11
+  HSI: ^HSI
+  # FX: a "1/" prefix inverts the Yahoo series. Checked against the live perps:
+  # xyz:JPY tracks USD/JPY (yen per dollar) = Yahoo JPY=X, not inverted.
+  # The stitch rejects any backfill whose returns don't track the perp, so a
+  # wrong direction is caught rather than silently used.
+  EUR: EURUSD=X
+  GBP: GBPUSD=X
+  AUD: AUDUSD=X
+  JPY: JPY=X
+  USDJPY: JPY=X
+  DXY: DX-Y.NYB
+
+# CoinGecko RWA ids for commodities/indices whose RWA symbol differs from ours.
+coingecko_rwa:
+  GOLD: gold
+  SILVER: silver
+
+# Keyword rules to turn venue categories into our asset classes.
+# Checked in order; first match wins.
+asset_class_keywords:
+  pre_ipo: [ipo, private, preipo, pre-ipo, pre_ipo]
+  real_estate: [real estate, realestate, housing, home]
+  equity_index: [indic, index]
+  etf: [etf]
+  equity: [stock, equit, share]
+  commodity: [commod, metal, energy, agri, gold, silver, oil]
+  fx: [fx, forex, currenc]
+  crypto: [crypto, meme, defi, ai, layer, l1, l2, gaming]
+
+# CoinGecko categories -> crypto groups (strategy.grouping.method: coingecko, and for the
+# comparison report). Majors first; then the FIRST group whose keyword appears in a coin's
+# category list wins, so order matters (a meme coin on Solana is "meme", not "l1").
+crypto_groups:
+  majors: [BTC, ETH]
+  keywords:
+    meme: [meme]
+    ai: [artificial intelligence, ai agents, ai framework]
+    rwa: [real world assets]
+    exchange: [exchange-based, exchange token, centralized exchange, decentralized exchange (dex) token, perpetuals]
+    defi: [decentralized finance, lending, yield, liquid staking, derivatives]
+    gaming: [gaming, gamefi, metaverse]
+    privacy: [privacy]
+    l2: [layer 2]
+    l1: [layer 1, smart contract platform]
+    infra: [infrastructure, oracle, interoperability, storage, zero knowledge]

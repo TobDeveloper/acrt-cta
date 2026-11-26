@@ -1,0 +1,149 @@
+# ACRT-CTA data pipeline settings
+# Carver "Advanced Futures Trading Strategies", Strategy 9, adapted for perps.
+
+# ---------------------------------------------------------------------------
+# History window
+# ---------------------------------------------------------------------------
+# Carver blends current vol with a 10-year average, and EWMAC(64,256) needs
+# ~1 year of warm-up, so we pull from 2014 where data exists.
+start_date: "2014-01-01"
+end_date: null            # null = up to the last fully completed UTC day
+
+# ---------------------------------------------------------------------------
+# Universe discovery (step 01)
+# ---------------------------------------------------------------------------
+universe:
+  # Perp venues to list markets from. Binance futures (fapi) returns HTTP 451 from
+  # Hong Kong, so it is off by default; add "binance" back if you run this from a
+  # location where Binance futures is available. Binance SPOT data is still used
+  # as a crypto backfill either way (via its public data mirror if needed).
+  venues: [hyperliquid]
+  hyperliquid_dexes: all            # "all" = native + every HIP-3 dex, or a list like ["", "xyz"]
+  # 0 = keep every market. Filtering on TODAY's volume would be look-ahead bias
+  # (it only keeps coins that ended up liquid). Liquidity is instead checked
+  # point-in-time in the panel (panel.min_adv30_usd).
+  min_24h_volume_usd: 0
+  include_delisted: true            # keep delisted perps: needed against survivorship bias
+  coingecko_top_n_coins: 1000       # crypto symbols are mapped to the top-N coins by market cap
+  exclude_symbols: [USDT, USDC, USDE, DAI, FDUSD, TUSD, USD1, PYUSD]
+  # Instruments that exist only as a perp (no spot history to stitch) are kept,
+  # but flagged in the coverage report.
+
+# ---------------------------------------------------------------------------
+# Stitching (step 04): which source wins, per asset class.
+# Lower-priority sources only fill dates the higher ones are missing, after
+# being rescaled to match on the overlapping dates (ratio splice).
+# ---------------------------------------------------------------------------
+stitch:
+  min_overlap_days: 5       # need at least this many shared dates to rescale a backfill
+  ratio_window: 10          # rolling median window (in overlap days) for the splice ratio
+  max_ratio_dispersion: 0.05  # warn if log(primary/backfill) wobbles more than this on the overlap
+  min_return_corr: 0.4      # reject a backfill whose daily moves don't track the series (wrong ticker etc.)
+  min_return_corr_same_clock: 0.75  # stricter when both sources close at 00:00 UTC (crypto spot vs perp, ...)
+  # The traded perp comes first; everything else extends its history backwards.
+  priority:
+    crypto:       [hyperliquid_perp, binance_perp, coingecko, binance_spot, kucoin_spot, manual]
+    equity:       [hyperliquid_perp, binance_perp, coingecko_rwa, yahoo, manual]
+    equity_index: [hyperliquid_perp, binance_perp, coingecko_rwa, yahoo, manual]
+    etf:          [hyperliquid_perp, binance_perp, coingecko_rwa, yahoo, manual]
+    commodity:    [hyperliquid_perp, binance_perp, coingecko_rwa, yahoo, manual]
+    fx:           [hyperliquid_perp, binance_perp, yahoo, manual]
+    pre_ipo:      [hyperliquid_perp, binance_perp, coingecko_rwa, manual]
+    real_estate:  [hyperliquid_perp, binance_perp, manual]
+    rates:        [hyperliquid_perp, binance_perp, manual]
+    volatility:   [hyperliquid_perp, binance_perp, manual]
+    other:        [hyperliquid_perp, binance_perp, coingecko, coingecko_rwa, yahoo, manual]
+
+# ---------------------------------------------------------------------------
+# Cleaning (step 04, see src/acrt/clean.py). Every change goes to
+# data/reports/cleaning_log.csv.
+# ---------------------------------------------------------------------------
+cleaning:
+  min_spot_volume_usd: 1000000  # crypto spot history starts once 14-day median volume reaches this
+  burn_in_days: 7               # and never in a coin's first week of data (launch chaos)
+  spike_k_checked: 4            # spike = reversing move > k robust sigmas; when another source can confirm
+  spike_k_single: 8             # stricter test when no second source exists
+  spike_floor:                  # ...and bigger than this absolute move
+    crypto: 0.20
+    default: 0.08
+
+# ---------------------------------------------------------------------------
+# Panel (step 04): 00:00 UTC grid and point-in-time eligibility
+# ---------------------------------------------------------------------------
+panel:
+  max_ffill_days: 4         # carry a price over weekends/holidays (Yahoo backfill) at most this long
+  min_perp_age_days: 14     # skip a perp's first two weeks after listing
+  min_adv30_usd: 1000000    # 30-day average perp dollar volume, measured as of each day
+  min_history_days: 60      # real price observations needed before trading (vol estimate warm-up)
+
+# ---------------------------------------------------------------------------
+# HTTP throttles (minimum seconds between calls to each host) and retries
+# ---------------------------------------------------------------------------
+http:
+  timeout_sec: 30
+  max_retries: 6
+  min_interval_sec:
+    pro-api.coingecko.com: 0.15     # ~400 calls/min; Pro plan allows more
+    api.binance.com: 0.15
+    data-api.binance.vision: 0.15
+    fapi.binance.com: 0.25
+    api.kucoin.com: 0.35
+    api.hyperliquid.xyz: 0.05       # Hyperliquid pacing is done by a weight budget (1200/min per IP) in sources/hyperliquid.py
+    yahoo: 0.5
+
+# ---------------------------------------------------------------------------
+# Funding history (step 03). Hyperliquid funding is hourly and paginated, so a
+# full history for many coins is slow; it is cached and only new rows are pulled.
+# ---------------------------------------------------------------------------
+funding:
+  enabled_venues: [hyperliquid, binance]
+  start_date: "2019-09-01"   # Binance perps started Sept 2019; Hyperliquid in 2023
+
+# ---------------------------------------------------------------------------
+# Costs (steps 05/06, see src/acrt/costs.py)
+# ---------------------------------------------------------------------------
+costs:
+  use_your_fee_rates: true      # true: rates for HL_ADDRESS in .env (or base tier 0 if unset)
+  builder_fee_bps: 0            # 0 when trading via the API directly; set it if you route through a frontend/builder code
+  hip3_default_fee_scale: 1.0   # only used if the API omits deployerFeeScale (trade.xyz documents 2x fees = scale 1)
+  impact_notionals_usd: [1000, 10000, 50000, 100000, 250000]   # order sizes for the impact curve (book walk vs mid)
+  spread_lookback_days: 14
+  min_spread_snapshots: 24      # fewer than this -> flagged "keep recording"
+  max_cost_sr_per_year: 0.15    # Carver's speed limit budget (no rolls for perps)
+  turnover_scale: 1.4258        # 365/256: Carver's turnovers are per 256 trading days; our grid has 365
+
+# ---------------------------------------------------------------------------
+# Strategy (src/acrt/strategy, scripts 07/08)
+# ---------------------------------------------------------------------------
+strategy:
+  capital: 100000               # USD, held fixed (no compounding) for clean diagnostics
+  risk_target: 0.25             # tau, annualised
+  execution_lag_days: 1         # signal at 00:00 UTC day t, traded at day t+1's close (0 = same snapshot)
+  forecast_cap: 20
+  div_multiplier_cap: 2.5       # FDM and IDM cap (the book caps FDM at 2; you chose 2.5)
+  buffer_fraction: 0.10         # Monte Carlo (script 08) suggests a value; change it here
+  rule_cost_budget_sr: 0.15     # step 8 rule filter
+  bh_cost_budget_sr: 0.10       # step 3/4 buy-and-hold filter
+  impact_model: true            # size-dependent slippage from the order-book impact curve
+  impact_adv_scaling: true      # same share of daily volume -> same impact (older, thinner markets cost more)
+  capacity_multiples: [1, 10, 100]   # report cost drag if capital were this many times larger
+  min_order_notional_usd: 10    # UNVERIFIED for Hyperliquid - positions under 20x this are dropped
+  default_cost_per_trade: 0.0006  # used until costs_and_specs.csv exists
+  min_pooled_obs: 5000          # pooled observations before data-estimated scalars/turnovers replace book values
+  recalc_freq: MS               # monthly re-estimation of IDM/FDM correlations (strictly past data)
+  exclude_classes: [other]
+  grouping:
+    method: residual            # residual | coingecko | none
+    classes:                    # asset class -> market factor removed before clustering
+      crypto: BTC
+      equity: NASDAQ100
+    n_groups: 8                 # Ward clusters per class
+    window_days: 730            # past window used at each recalc
+    min_obs: 180                # days of history needed to be clustered (else group "new")
+    recalc: YS                  # yearly, using only data before the recalc date
+  oos_start: "2026-01-01"       # held-out period: never look at it while designing
+  monte_carlo:
+    samples: 50
+    mean_block_days: 20         # stationary bootstrap mean block length
+    buffer_grid: [0.0, 0.05, 0.10, 0.15, 0.20, 0.30, 0.50]
+    seed: 7

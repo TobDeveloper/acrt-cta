@@ -1,0 +1,7 @@
+pandas>=1.5
+numpy>=1.23
+requests>=2.28
+PyYAML>=6.0
+yfinance>=0.2.40
+tabulate>=0.9
+pytest>=7.0
