@@ -4,7 +4,7 @@ This pipeline gets the data for Carver's Strategy 9 (multiple trend-following ru
 
 It produces one clean daily price history per instrument, plus the traded perp's own prices and funding rates. The strategy code will be built on top of this.
 
-## 1. One-time setup (Mac Terminal)
+## 1. One-time setup
 
 ```bash
 cd ~/Desktop/ACRT-CTA
