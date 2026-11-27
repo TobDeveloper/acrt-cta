@@ -1,213 +1,216 @@
-# ACRT-CTA — data pipeline
+# ACRT-CTA — Strategy 9 (multiple trend speeds) for perps and futures
 
-This pipeline gets the data for Carver's Strategy 9 (multiple trend-following rules), adapted from futures to perps on crypto and tokenized assets.
+A replication of Strategy 9 from Robert Carver's *Advanced Futures Trading Strategies* (six EWMAC trend speeds, volatility targeting, forecast and instrument diversification multipliers, buffering), adapted to trade perpetual futures on crypto and tokenized real-world assets.
 
-It produces one clean daily price history per instrument, plus the traded perp's own prices and funding rates. The strategy code will be built on top of this.
+The repository contains:
 
-## 1. One-time setup
+- a data pipeline that builds clean daily (00:00 UTC) price, funding and cost data for Hyperliquid perps, backfilled from CoinGecko, Binance, KuCoin and Yahoo;
+- a 50-year futures dataset (Carver's back-adjusted futures from pysystemtrade, 1970 to March 2024, extended to today with perps and Yahoo), used to check that the code reproduces the book;
+- the strategy, a Monte Carlo robustness check, CAPM-style alpha/beta regressions and the probability of backtest overfitting (PBO).
 
-```bash
-cd ~/Desktop/ACRT-CTA
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-open -e .env        # paste your CoinGecko Pro key after COINGECKO_API_KEY=, then save
-python scripts/check_connection.py   # every line should say OK
-```
+Full methodology (pipeline, formulas, costs, biases handled): [`docs/methodology.md`](docs/methodology.md). Full backtest report with all tables and charts: run `python scripts/report.py` to generate `docs/backtest_report.md` and `docs/img/`.
 
-In every new Terminal window, run `cd ~/Desktop/ACRT-CTA && source .venv/bin/activate` first.
+## How it works
 
-## 2. Run it
+### 1. Data
 
-```bash
-python scripts/run_all.py
-```
+![Data funnel](docs/img/data_funnel.png)
 
-The first run takes roughly 20–40 minutes, depending on how many perps pass the volume filter. Re-running the same day reuses anything downloaded in the last 20 hours.
-
-| Step | Script | What it does |
-|---|---|---|
-| 1 | `discover_universe.py` | Lists every perp on Hyperliquid (native and all HIP-3 dexes such as trade.xyz), **delisted ones included**. Binance USD-M can be added in settings where it isn't geo-blocked. Sorts each market into an asset class and links it to its price sources. Writes `config/universe.csv`. |
-| 2 | `pull_prices.py` | Downloads daily history from every source linked to an instrument into `data/raw/<source>/`. |
-| 3 | `pull_funding.py` | Downloads funding-rate history into `data/raw/funding/`. This is **not** part of `run_all` unless you add `--with-funding`. The first full run is slow (Hyperliquid funding is hourly, 500 rows per call), so start with `--only BTC ETH GOLD`. |
-| 4 | `build_dataset.py` | Cleans each source, joins them into one series per instrument, and builds the 00:00 UTC perp panel (price, funding, returns, eligibility) plus the reports. No internet needed; takes seconds. |
-
-Useful flags:
-- `run_all.py --skip-discover` keeps today's universe exactly as you edited it.
-- `pull_prices.py --only BTC GOLD --force` re-downloads just those instruments.
-
-## 3. Outputs: the perp panel (`data/panel/`)
-
-Every file has one row per **00:00 UTC timestamp** (`time_utc`) and one column per instrument. A row stamped T holds only information available at T, so nothing looks ahead.
-
-| File | Contents |
-|---|---|
-| `price_series.csv` | **P(i,t)**: the daily close. This is the traded perp's own price once it is listed. Before that, it is the cleaned spot, tokenized or Yahoo history, rescaled to join the perp smoothly. Adjusted for splits but **not** for funding. This is what the EWMAC trend signals use. |
-| `funding_series.csv` | **f(i,t)**: the sum of every funding rate settled in the 24 hours up to T (hourly on Hyperliquid, every 8h on Binance). Positive means longs pay. Blank where unknown. |
-| `price_return.csv` | P(t) / P(t−1) − 1 |
-| `total_return.csv` | **r(i,t) = P(t)/P(t−1) − 1 − f(t)**: the return from holding the perp long. Use it for volatility, position sizing and P&L. Where funding is unknown, it is taken as 0; check `funding_known` in the per-instrument files. |
-| `eligible.csv` | 1 if the instrument was tradable at T, decided only with information available at T (see section 6). |
-| `perp_listed.csv`, `adv30_usd.csv`, `price_filled.csv` | The inputs behind `eligible`, plus which prices were carried forward over a weekend or holiday. |
-| `instruments/<X>.csv` | All of the above for one instrument, plus `price_source`, `perp_age_days`, `history_days` and `funding_known`. |
-
-`data/reports/` holds `coverage.md` (read this after every build), `coverage.csv`, `splices.csv`, `cleaning_log.csv` (every change made to the data) and `splits_applied.csv`.
-
-Funding comes from step 3: run `python scripts/pull_funding.py` before building, or f stays blank. The first full pull takes a few hours because Hyperliquid funding is hourly. After that it only fetches new rows.
-
-## 4. How the price series is built
-
-**Clean each source first** (`src/acrt/clean.py`). Every change is logged in `cleaning_log.csv`.
-
-1. **Timestamps.** Every exchange source and CoinGecko close at 00:00 UTC; I checked this by matching daily moves across sources. Yahoo stock closes (US 21:00 UTC) are used as the latest price before the next 00:00 UTC. Yahoo FX bars are stamped one day late, so they are moved back a day.
-2. **Splits.** Tokenized stocks and stock perps are not split-adjusted: Netflix's token went from 1113 to 111 on its 10-for-1 split. Splits are found by comparing each source with Yahoo's adjusted prices, and earlier prices are divided by the split factor. Add any splits the check misses to `config/corporate_actions.csv`.
-3. **New listings.** A coin's first days of spot data are often junk (thin markets, launch chaos). Crypto spot history starts only once 14-day median volume reaches $1M, and never in a coin's first week.
-4. **Spikes.** A one-day move that fully reverses the next day is removed, unless another source with the same 00:00 UTC timing shows it too. A move several sources agree on is real, like Moderna's +163% day. With no second source, only extreme reversals are repaired.
-
-**Then stitch.** The traded perp comes first. Older sources fill the dates before it, rescaled to match on the days they share. Rescaling keeps every daily percentage move unchanged, and those moves are all the volatility estimate and EWMAC use. A backfill is rejected if its daily moves don't track the series (correlation below 0.75 for sources priced at the same time of day, 0.4 for Yahoo). A perp listed only days ago still inherits the older history; that's flagged `SHORT_OVERLAP`.
-
-**Missing data.** A missing day is first filled from another source. Gaps of up to 4 days, mostly weekends in the Yahoo era, carry the last price forward: the return on those days is 0 and they're marked in `price_filled`. Longer gaps stay blank, and no return is computed across them. A series is never carried past its last real price, so a delisted perp simply ends.
-
-**Where history comes from, by asset class**
-
-| Asset class | After the perp lists | Before that | Typical history |
+| Source | What we take | Period | Used for |
 |---|---|---|---|
-| Crypto | Perp | CoinGecko → Binance spot → KuCoin spot | Up to 12 years for majors |
-| Stocks, ETFs | Perp | CoinGecko tokenized (from Jul 2025) → Yahoo | 10+ years |
-| Commodities | Perp | CoinGecko tokenized (gold/silver from 2019) → Yahoo futures | 10+ years |
-| Indices, FX | Perp | Yahoo | 10+ years where the ticker is mapped |
-| Pre-IPO | Perp only | — | Months |
+| Carver's [pysystemtrade](https://github.com/robcarver17/pysystemtrade) | back-adjusted and current-contract daily prices, contract sizes, commissions, half-spreads | 1969 to Mar 2024 | the 50-year futures dataset (the book's own data) |
+| Hyperliquid API | daily perp candles, hourly funding settlements, order-book snapshots, fees, margin tiers, contract specs (all dexes incl. HIP-3, delisted included) | 2023 to today | perp prices, funding, trading costs; extending futures past Mar 2024 |
+| CoinGecko Pro | crypto daily prices and volumes; tokenized-RWA prices; coin categories | 2013 to today | backfilling crypto history before a perp existed |
+| Binance spot (public mirror), KuCoin spot | daily candles | 2017 to today | second and third crypto backfill sources, spike checks |
+| Yahoo Finance | stocks, ETFs, continuous futures, cash indices, FX | 2014 to today | backfilling RWA perps; 26 extra research markets (Treasury, grain and VIX ETFs, FX, non-US indices); extending futures past Mar 2024 |
 
-**Known limit.** Yahoo's continuous futures (`CL=F`, `NG=F`) jump at each contract roll, and the oil and gas perps roll differently. Those jumps add noise to the commodity history before the perp existed; `NATGAS` is flagged for it. Fixing this properly needs per-contract futures data.
+Cleaning, in order: Yahoo FX dates shifted one day; stock splits detected against Yahoo plus a manual `corporate_actions.csv`; illiquid early days of new coins trimmed; one-day spikes removed when a second source disagrees; decimal errors removed (price over 5× from its 3-week median); everything resampled to 00:00 UTC. Sources are joined by a rolling price ratio and only if their returns correlate (0.75 for crypto sources, 0.4 for Yahoo). Futures past March 2024 continue on the perp (with funding) or on Yahoo, only if weekly returns correlate at least 0.8 with Carver's series; Yahoo contract-roll jumps (over 4× recent volatility) are set to zero.
 
-## 5. Editing the universe
+### 2. Asset classes and groups
 
-`config/universe.csv` has one row per instrument, and you can edit it in Excel or Numbers:
+Instruments are weighted top-down, as in the book: equal risk to each asset class, then to each sub-group inside the class, then to each instrument inside the group. Only instruments that are tradable that day count.
 
-- **`include`**: set to 0 to drop an instrument.
-- **`coingecko_id`, `coingecko_rwa_id`, `yahoo`, `binance_spot`, `kucoin_spot`**: fix any wrong mapping. Crypto symbols are matched to the highest market-cap coin with that symbol, which is usually right but not always. A wrong match shows up as `LOW_CORR:` in the coverage report.
-- **`asset_class`**: rows marked `other` had no category from their venue and need one set by hand.
+| Book asset class | Futures markets | Sub-groups (futures) | First year | Perp examples |
+|---|---|---|---|---|
+| Bonds & rates | 31 | US, EMEA, Asia | 1978 | US Treasury ETFs (research) |
+| Equity indices | 48 | US, EMEA, Asia | 1982 | S&P 500, Nasdaq-100, Nikkei, KOSPI 200 |
+| FX | 32 | developed, emerging, crosses | 1972 | EUR, JPY, GBP |
+| Metals & crypto | 14 | precious, industrial, crypto | 1970 | gold, silver, copper, BTC, ETH and 240+ coins |
+| Energies | 11 | crude, gas, products, other | 1980 | WTI, Brent, natural gas |
+| Agricultural | 30 | grains, softs, meats, dairy, index | 1969 | grain and sugar ETFs (research) |
+| Volatility | 3 | US, EMEA, Asia | 2006 | VIX ETF (research) |
 
-Re-running step 1 keeps all your edits. It only refreshes the venue columns (listed markets, volume) and fills in blanks.
+The futures sub-groups come from `config/futures.yaml`, the perp ones from `config/book_classes.csv`. Two data-driven alternatives are also built in (`grouping.method`): **residual-correlation clustering**, which removes the market factor (BTC for crypto, Nasdaq-100 for equities) with a rolling OLS beta over the past 730 days and Ward-clusters the remaining correlations into 8 groups each year, and **CoinGecko categories** (meme, AI, DeFi, L1, L2 and so on) as a cross-check.
 
-`config/aliases.yaml` merges different names for the same underlying (for example `xyz:GOLD` and `XAUUSDT` both become `GOLD`) and holds Yahoo tickers for commodities, indices and FX. Add lines there as new markets appear.
+### 3. Strategy
 
-**Manual data.** Drop a CSV with `date,close` columns into `data/manual/<INSTRUMENT>.csv` and it becomes a source for that instrument. This is how to add Parcl real-estate index history (from the Parcl Labs API, which needs its own key) or any other source.
-
-## 5b. Trading costs, leverage and contract specs
-
-All of this comes from Hyperliquid's API; nothing is typed in by hand:
-
-- **Maker/taker fees**: from `userFees`. Add `HL_ADDRESS=0x...` (your *public* wallet address) to `.env` to get your own tier, staking and referral discounts. Without it, base tier-0 rates are used.
-- **HIP-3 fee multiplier**: from `perpDexs` (deployer fee scale) and each market's growth mode. trade.xyz markets cost 2× the base rate, or 0.2× in growth mode.
-- **Builder fee**: 0 when you trade through the API directly. Set `costs.builder_fee_bps` if you route orders through a frontend's builder code.
-- **Spread and depth**: from `l2Book` snapshots. Order books have no history endpoint, so **run step 5 in a loop for 1–2 weeks**.
-- **Max leverage, margin tiers, isolated-only, size decimals, open-interest caps**: from `metaAndAssetCtxs`, `marginTables` and `perpDexLimits`.
-
-```bash
-python scripts/snapshot_costs.py --loop --every 60   # leave running; Ctrl+C to stop
-python scripts/build_costs.py                        # -> data/panel/costs_and_specs.csv
+```mermaid
+flowchart TD
+    P["Daily price at 00:00 UTC<br/>back-adjusted for futures"] --> V["Risk: blended volatility<br/>0.7 x 32-day EW + 0.3 x 10-year average<br/>annualised with sqrt 365, yesterday's value"]
+    P --> E["Six trend speeds<br/>EWMAC 2/8, 4/16, 8/32, 16/64, 32/128, 64/256<br/>raw = fast EMA - slow EMA, divided by price volatility"]
+    V --> E
+    E --> S["Forecast scaling<br/>x scalar so average |forecast| = 10, cap at +/-20"]
+    S --> C{"Cost filter per speed and market<br/>cost per trade x turnover + funding<br/>below 0.15 Sharpe?"}
+    C -->|"yes"| K["Combine surviving speeds equally<br/>x FDM (cap 2), cap again at +/-20"]
+    C -->|"no"| X["Speed dropped"]
+    K --> W["Position = forecast / 10 x capital x IDM x weight x 25% / (price x volatility)<br/>weights: class, then sub-group, then instrument; IDM cap 2.5"]
+    W --> B["Buffer: trade only if outside target +/- 10% of the average position,<br/>and only to the edge of the band"]
+    B --> T["Trade at the next day's price"]
+    T --> L["P&L = price change + funding - fees, spread and slippage"]
 ```
 
-`costs_and_specs.csv` gives, per instrument:
-- fees (maker, taker and builder) and spread;
-- cost per trade = taker fee + half the spread + builder fee;
-- cost in Sharpe-ratio units (cost ÷ annual volatility);
-- Carver's maximum turnover (0.15 ÷ cost) and which EWMAC speeds pass it;
-- max leverage, margin mode and OI cap.
-
-Raw API responses are kept in `data/meta/specs_raw/<time>/` so every number can be checked.
-
-## 6. Survivorship bias and point-in-time eligibility
-
-Survivorship bias means testing only on things that survived. A universe of "perps that are liquid today" leaves out every coin that died or was delisted. That inflates backtest results, because you never hold the losers. The pipeline guards against it in three ways:
-
-1. **Delisted perps are kept.** Discovery includes Hyperliquid markets marked delisted (`hl_delisted = 1`). Their history is pulled, and their series ends at the last candle.
-2. **No filtering on today's volume.** `min_24h_volume_usd` is 0. Liquidity is judged as of each day instead: `adv30_usd` is the perp's own 30-day average dollar volume, measured up to that day.
-3. **Point-in-time `eligible` flag.** An instrument can be traded on day T only if all of these hold on T:
-   - the perp was listed;
-   - it had been listed for at least 14 days;
-   - its 30-day average volume was at least $1M;
-   - there were at least 60 real price observations.
-
-   Thresholds are in `settings.yaml` under `panel`.
-
-**What remains.** Before Hyperliquid's perps existed (2023 for crypto, October 2025 for HIP-3 markets), the universe is still only things that later got a Hyperliquid perp. Coins that died in 2017–2022 never appear. So:
-- The **honest backtest** is the period when `eligible = 1`.
-- The longer pre-perp history is for **warming up the signals** (volatility estimate, EWMAC), not for judging performance.
-
-Extending the universe backwards would need delisted coins from CoinGecko's inactive list and a point-in-time top-N by market cap.
-
-## 7. Coverage flags
-
-| Flag | Meaning | What to do |
+| Setting | Value | Why |
 |---|---|---|
-| `UNDER_1Y` | Less than a year of price history | The slowest rule, EWMAC(64,256), isn't meaningful yet. |
-| `UNDER_10Y` | Less than 10 years | Carver's long-run volatility average will use what exists instead. Fine for most crypto. |
-| `LOW_CORR:<source>` / `REJECTED:<source>` | A source doesn't track the perp | Probably a wrong id or ticker. See `splices.csv` and fix `universe.csv`. |
-| `NOISY_SPLICE:<source>` | The rescaling factor wobbled on the overlap | Futures roll jumps or a timing mismatch. Check that instrument's file. |
-| `SHORT_OVERLAP:<source>` | History joined to a perp that is only days old | The ratio is estimated from few days. It settles as the perp ages. |
-| `BIG_JUMPS` | A daily move of more than 40% survived cleaning | Usually real for small coins. For a stock, compare against Yahoo. |
-| `GAPS` | A hole of more than 4 days | — |
-| `STALE` | Last price more than 3 days old | The instrument may be delisted, or the source stopped updating. |
-| `NO_PERP_DATA` | No perp candles found | It can't be traded; this is history only. |
+| Capital | $100,000, fixed (not compounded) | the book's convention |
+| Risk target | 25% a year | half-Kelly for a Sharpe of 0.5 or more |
+| Trend speeds | EWMAC 2, 4, 8, 16, 32, 64 (slow = 4 × fast) | the book's Strategy 9 |
+| Forecast scalar | estimated from our own data: 10 ÷ average \|raw forecast\|, pooled over markets, past data only; the book's value until 5,000 observations | each daily \|raw\| capped at 5× that day's median so one broken series (LUNC's crash) can't distort it |
+| Forecast cap | ±20 (twice the average position) | the book |
+| Speed cost limit | 0.15 Sharpe a year | the book; funding cost included for perps |
+| FDM / IDM | from past correlations, recalculated monthly; caps 2 and 2.5 | the book's Appendix B |
+| Buffer | 10% of the average position | the book's default; Monte Carlo checks it |
+| Execution lag | 1 day | no look-ahead |
+| Trading costs | perps: taker fee × HIP-3 multiplier + half spread + order-book slippage; futures: Carver's half-spread + commission | scaled by volatility then vs now for past periods (book p.133) |
 
-## 8. Strategy (scripts 07 and 08)
+**Why Monte Carlo.** A backtest is one draw of history, and settings estimated from it are noisy. `monte_carlo.py` rebuilds 50 alternative histories with a stationary block bootstrap: random blocks of real dates (average 20 days), **the same dates for every market**, so crashes and correlation spikes stay together. It uses in-sample data only. On each history it re-estimates the forecast scalars, FDM and IDM (to check they are stable) and measures trading cost and tracking error for buffer widths from 0 to 50%. The buffer chosen is the smallest one that captures 80% of the achievable cost saving. It is judged on cost and tracking error, never on profit, so the choice cannot be fitted to past returns.
 
-```bash
-python scripts/backtest.py                         # Strategy 9 + CAPM vs BTC and the long-only portfolio
-python scripts/backtest.py --steps 1 2 3 4 5 6 7 8 # every build step, for comparison
-python scripts/monte_carlo.py                      # bootstrap: scalar/FDM/IDM stability + buffer choice
+## Results (futures, 1970–2026)
+
+169 futures markets in the book's seven asset classes, $100k fixed capital, 25% annual risk target, one-day execution lag, trading costs from Carver's spread and commission data scaled by volatility for past periods. Every estimate (volatility, forecast scalars, FDM, IDM, weights) uses past data only.
+
+> Chart: cumulative return with Sharpe, alpha, beta and PBO. Generate it with `python scripts/report.py` (saved to `docs/img/equity_curve.png`).
+
+| | Full 1970–2026 | 1970–2021 | 2022–now |
+|---|---|---|---|
+| Sharpe ratio | 1.34 ± 0.18 | 1.43 ± 0.20 | 0.11 ± 0.45 |
+| Annual return | 34.4% | 37.5% | 2.1% |
+| Annual volatility | 25.7% | 26.2% | 19.1% |
+| Max drawdown (% of capital) | −46% | −43% | −46% |
+
+For comparison, the book reports a Sharpe ratio of 1.14 and an average drawdown of −11.2% for Strategy 9 on its 102-market portfolio; ours is 1.40 with an average drawdown of −11.1% on Carver's data to March 2024.
+
+> Chart: Sharpe by asset class and period. Generated by `python scripts/report.py` (`docs/img/class_sharpe_futures.png`).
+
+### Skill vs luck: CAPM-style regression
+
+Daily strategy returns regressed on each benchmark: *return = α + β × benchmark + ε*. A t-statistic on α above about 2 means the excess return is unlikely to be luck; β near 0 means the return is not hidden market exposure.
+
+| Benchmark | Period | α (annual) | t(α) | β | t(β) | R² |
+|---|---|---|---|---|---|---|
+| Long-only portfolio (book's benchmark) | 1970–2026 | 34.5% | 10.09 | −0.00 | −0.49 | 0.00 |
+| | 1970–2021 | 37.4% | 10.24 | 0.01 | 0.71 | 0.00 |
+| | 2022–now | 2.0% | 0.24 | −0.14 | −6.06 | 0.02 |
+| S&P 500 buy-and-hold | 1970–2026 | 24.8% | 7.17 | −0.17 | −17.41 | 0.02 |
+| | 1970–2021 | 27.4% | 7.34 | −0.17 | −16.29 | 0.02 |
+| | 2022–now | 3.6% | 0.43 | −0.16 | −6.34 | 0.02 |
+| Bitcoin buy-and-hold (since 2017) | 2017–2026 | 2.8% | 0.42 | −0.01 | −2.16 | 0.00 |
+| | 2022–now | 2.6% | 0.30 | −0.04 | −4.38 | 0.01 |
+
+Over the full history the alpha is large and statistically strong (t = 7 to 10) with a beta near zero or slightly negative: the returns come from trend-following, not from being long the market. Since 2022 the alpha is still positive but too small and too short to be distinguished from zero.
+
+### Probability of backtest overfitting
+
+Combinatorially symmetric cross-validation (Bailey, Borwein, López de Prado and Zhu, 2015). Eighteen variants (six sets of trend speeds × three buffer widths); the return history is cut into 16 blocks and every half/half split is tested (12,870 splits). PBO is the share of splits in which the best in-sample variant ranks below the median out-of-sample.
+
+| Statistic | Value |
+|---|---|
+| Probability of backtest overfitting | **2.6%** |
+| Median logit of the winner's out-of-sample rank | 2.14 |
+| Probability the winner loses money out-of-sample | 0.0% |
+| Sharpe of the winner, in-sample → out-of-sample | 1.34 → 1.32 |
+| Variants / blocks / splits | 18 / 16 / 12,870 |
+
+The choice of trend speeds and buffer width does not drive the result: every variant scores between Sharpe 1.00 and 1.39, and the best in-sample variant keeps almost all of its Sharpe out-of-sample.
+
+## Why returns decayed after 2010
+
+| Decade | Sharpe | Annual return |
+|---|---|---|
+| 1970s | 2.43 | 75% |
+| 1980s | 1.30 | 39% |
+| 1990s | 1.29 | 29% |
+| 2000s | 1.39 | 37% |
+| 2010s | 0.67 | 14% |
+| 2020s | 0.27 | 6% |
+
+1. **It matches the book and the industry.** Carver notes that Strategy 9's average return since 2010 is roughly half of the earlier level. Professional trend followers saw the same: the SG Trend Index had its [second-largest drawdown since 2000 (−20.4%, May 2024 to May 2025)](https://publishedresearch.cambridgeassociates.com/?p=19140), with fast reversals such as the April 2025 tariff shock hurting trend signals. In our backtest the recent weakness is concentrated after April 2024 (Sharpe −0.43 from April 2024 to now, against 0.67 from January 2022 to March 2024).
+2. **It is broad, not one market.** The asset-class chart shows equity and FX trends turning flat or negative after 2010, and energies and bonds weak since 2022, while agricultural and volatility stayed positive. A data or code problem would not hit classes this unevenly in a pattern that matches the industry.
+3. **Weak five-year stretches have happened before and were followed by recoveries:**
+
+   | Weakest earlier 5-year windows | Sharpe in window | Sharpe in the next 3 years |
+   |---|---|---|
+   | Mar 2015 – Mar 2020 | 0.16 | 0.80 |
+   | Dec 2008 – Dec 2013 | 0.18 | 1.33 |
+   | Aug 1990 – Aug 1995 | 0.72 | 2.16 |
+   | Dec 1998 – Dec 2003 | 0.90 | 1.46 |
+
+   The latest five-year window (Sharpe 0.04) is the weakest on record: only 2% of windows since 1975 were as weak. That is a genuine warning, not something to explain away. With five-year Sharpe standard errors of about ±0.45, it is still consistent with a lower but positive long-run edge.
+4. **It is not caused by our data extension.** Carver's public data ends in March 2024; later data comes from perps and Yahoo for 56 of the 169 markets. The same strategy on only those 56 markets scores the same as the full portfolio in 2022 to March 2024 (0.68 vs 0.67) and after (−0.41 vs −0.43), and switching off the Yahoo roll-jump filter makes the recent period worse (−0.77), not better.
+
+Commonly suggested reasons for the long-run decline (not tested here): more capital following trend signals, central-bank intervention after 2008 cutting trends short, and more abrupt policy-driven reversals. The book's remedy for weak trend periods is diversifying into strategies that earn money for other reasons, starting with carry (Strategy 10), which for perps is the funding rate this pipeline already collects.
+
+## Repository layout
+
+```
+config/            settings.yaml, universe and asset-class maps, futures and extension mappings
+scripts/           one script per pipeline step (see below)
+src/acrt/          sources/ (CoinGecko, Binance, KuCoin, Hyperliquid, Yahoo, Carver), cleaning,
+                   stitching, panel, costs, futures dataset, strategy/ (core, engine, steps,
+                   grouping, montecarlo, pbo, run), report/
+tests/             87 tests (fake-API end-to-end, no-look-ahead, formulas, PBO, extension)
+docs/              methodology.md, backtest_report.md, img/
 ```
 
-All formulas use a 365-day calendar grid (√365 to annualise). Every estimate used on day t comes from data up to t−1.
+## Replicating this repository step by step
 
-| Piece | Formula |
-|---|---|
-| Volatility σ% | 0.7 × EW std (span 32) + 0.3 × its long-run mean (expanding after 60 days, rolling 10y), × √365. Sizing uses σ known at t−1. |
-| EWMAC raw | (EWMA_N − EWMA_4N) of the unadjusted price ÷ (P × σ% / √365) |
-| Forecast scalar | 10 ÷ mean\|raw\|, pooled over instruments, expanding; book value until 5,000 observations |
-| Scaled forecast | raw × scalar, capped at ±20 |
-| Forecast turnover | 365 × mean(\|Δf\| / 10), pooled, expanding; book value × 365/256 as prior |
-| Rule filter | cost_SR × turnover + funding drag (SR) < 0.15, where cost_SR = cost per trade ÷ σ% |
-| Combined forecast | equal weight over affordable rules × FDM, capped at ±20 |
-| FDM | 1/√(wᵀCw), C = pooled forecast correlations (negatives → 0), monthly, past only, EW span 30, cap 2.5 |
-| Weights | 1/(active classes) × 1/(active groups in class) × 1/(active instruments in group) |
-| IDM | same formula on correlations of weekly sub-strategy returns (position from t−1 forecast and σ, times return at t) |
-| Position | N = forecast/10 × Capital × IDM × w × τ ÷ (P × σ%) |
-| Buffer | B = F × \|N at forecast 10\|; hold inside [round(N−B), round(N+B)], else trade to the nearest edge |
-| Timing | target from day t is held from day t + lag (default lag 1) |
-| P&L | N_{t−1}(P_t − P_{t−1}) − N_{t−1} P_{t−1} f_t − cost(\|ΔN_t\| P_t). The last known price is used to mark and close a position whose price disappears (delisting, data hole). |
-| Trading cost | taker fee × HIP-3 multiplier + builder fee + impact from the order-book curve (half spread at size 0, linear between measured sizes, square-root law beyond the book), scaled by ADV then vs ADV now |
-| Metrics | Sharpe SE = √((1 + SR²/2)/years); tail ratios on demeaned returns ÷ 4.43 (normal = 1); CAPM alpha (annualised), t-stats, beta, R² |
+**Needs:** Python 3.10+, a CoinGecko Pro API key, and about 1 GB of disk. Binance futures endpoints are geo-blocked in some regions (Hong Kong included); the pipeline then skips them automatically.
 
-Monte Carlo: Politis–Romano stationary bootstrap (mean block 20 days) with the same dates drawn for every instrument, in-sample only. Scalars, FDM and IDM are reported as stability checks. The buffer is the smallest F that captures 80% of the achievable cost saving, judged on cost and tracking error, never on P&L.
+1. **Install**
+   ```bash
+   git clone <this repo> ACRT-CTA && cd ACRT-CTA
+   python3 -m venv .venv && source .venv/bin/activate
+   pip install -r requirements.txt
+   cp .env.example .env              # paste COINGECKO_API_KEY; optional HL_ADDRESS (public address only)
+   python scripts/check_connection.py
+   python -m pytest tests -q         # 87 tests, no internet needed
+   ```
+2. **Perp universe** (Hyperliquid markets, classes, backfill symbols; review `config/universe.csv` afterwards)
+   ```bash
+   python scripts/discover_universe.py
+   python scripts/pull_categories.py
+   ```
+3. **Prices and funding** (funding takes a few hours the first time; reruns only fetch what is new)
+   ```bash
+   python scripts/pull_prices.py
+   python scripts/pull_funding.py
+   ```
+4. **Clean daily panel** (`data/panel/`: prices, funding, funding-adjusted returns, eligibility; reports in `data/reports/`)
+   ```bash
+   python scripts/build_dataset.py
+   ```
+5. **Trading costs** (leave the recorder running for 1–2 weeks, then build the cost table)
+   ```bash
+   python scripts/snapshot_costs.py --loop --every 60
+   python scripts/build_costs.py
+   ```
+6. **50-year futures dataset** (run after step 4 so perps can extend it past March 2024)
+   ```bash
+   python scripts/pull_futures.py
+   ```
+7. **Backtest and checks** (`strategy.dataset` in `config/settings.yaml`: `futures` or `perps`)
+   ```bash
+   python scripts/backtest.py --steps 1 2 3 4 5 6 7 8   # data/backtest/summary.md
+   python scripts/monte_carlo.py                         # buffer choice and stability
+   python scripts/pbo.py                                 # probability of backtest overfitting
+   python scripts/report.py                              # docs/backtest_report.md and docs/img/
+   ```
 
-Grouping inside a class: `residual` removes the class factor (BTC for crypto, NASDAQ100 for equities) with an OLS beta on the past 730 days, then Ward-clusters residual correlations into 8 groups, yearly. `coingecko` maps CoinGecko categories through keywords in `aliases.yaml`. The IDM always uses full correlations.
+Every step writes a log to `logs/` and can be rerun safely. `data/`, `logs/` and `.env` are not committed.
 
-## 9. Code map
+## Limitations
 
-| Module | Classes |
-|---|---|
-| `config.py` | `Settings`: paths, `settings.yaml`, `aliases.yaml`, `.env` |
-| `http.py` | `HttpClient` (throttle + retries), `HttpError` |
-| `io.py` | `Frames`: raw CSV layout |
-| `sources/` | `CoinGecko`, `Binance`, `KuCoin`, `Hyperliquid` + `WeightBudget`, `Yahoo` |
-| `universe.py` | `UniverseBuilder` |
-| `clean.py`, `stitch.py`, `panel.py` | `SourceCleaner`, `Stitcher`, `PanelBuilder` |
-| `costs.py` | `FeeModel`, `OrderBook`, `CostRecorder`, `CostTable` |
-| `pipeline.py` | `DataPipeline` (steps 01–06), `DatasetBuilder` (step 04) |
-| `strategy/core.py` | `Volatility`, `Forecaster`, `Diversification`, `Weighting`, `Execution` |
-| `strategy/engine.py` | `Inputs`, `InputLoader`, `CostModel`, `Ledger`, `Performance` |
-| `strategy/steps.py` | `StrategyBuilder` (build steps 1–8) |
-| `strategy/grouping.py` | `Grouper` |
-| `strategy/montecarlo.py` | `StationaryBootstrap`, `MonteCarlo` |
-| `strategy/run.py` | `BacktestRunner` |
-
-## 10. Tests
-
-```bash
-python -m pytest tests -q
-```
-
-The tests run the whole pipeline against a fake API and the strategy on synthetic data, so they need no internet and no key.
+- Before a perp existed, perp markets are backtested on backfilled spot, index or futures prices with funding set to 0.
+- Carver's futures list contains markets that trade today (some survivorship bias, as the book also notes).
+- Only 56 of 169 futures markets continue past March 2024; non-US equity indices continue on cash indices.
+- Carver designed Strategy 9 knowing data up to 2021, so only 2022 onward is truly unseen by the design.
+- Hyperliquid's minimum order size is a $10 placeholder (unverified).

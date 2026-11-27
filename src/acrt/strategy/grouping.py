@@ -109,6 +109,8 @@ class Grouper:
     def build(self, inp):
         if self.method == "residual":
             return self.residual(inp.price, inp.classes)
+        if self.method == "book":
+            return inp.groups
         if self.method == "coingecko":
             return self.coingecko(inp.price.columns, inp.classes, inp.categories, inp.group_mapping or {})
         return inp.groups

@@ -39,9 +39,11 @@ class StrategyBuilder:
         self.lag = int(s.get("execution_lag_days", 1))
         self.buffer_f = float(s.get("buffer_fraction", 0.10))
         self.cap = float(s.get("forecast_cap", 20))
-        self.dm_cap = float(s.get("div_multiplier_cap", 2.5))
+        self.fdm_cap = float(s.get("fdm_cap", 2.0))
+        self.idm_cap = float(s.get("idm_cap", s.get("div_multiplier_cap", 2.5)))
         self.min_notional = float(s.get("min_order_notional_usd", 10))
-        self.oos_start = s.get("oos_start")
+        self.oos_start = s.get(f"oos_start_{s.get('dataset', 'perps')}", s.get("oos_start"))
+        self.allowed_rules = None
         self.min_pooled = int(s.get("min_pooled_obs", 5000))
         self.recalc = s.get("recalc_freq", "MS")
         self.ledger = Ledger(inp)
@@ -49,7 +51,7 @@ class StrategyBuilder:
         self.sigma_size = self.sigma.shift(1)
         drag = inp.funding.fillna(0.0).rolling(365, min_periods=30).mean().shift(1).abs() * DAYS
         self.funding_sr = (drag / self.sigma_size).fillna(0.0)
-        self.cost_sr = (1 / self.sigma_size).mul(inp.cost, axis=1)
+        self.cost_sr = self.ledger.costs.unit_cost(inp.price) / self.sigma_size
         self.base_active = inp.eligible & inp.price.notna() & (self.sigma_size > 0)
         self.groups = Grouper(s).build(inp)
         self._cache: dict = {}
@@ -60,7 +62,7 @@ class StrategyBuilder:
         return self._cache[key]
 
     def unit_position(self, w=None, idm=None) -> pd.DataFrame:
-        pos = (self.capital * self.tau) / (self.inp.price * self.sigma_size)
+        pos = (self.capital * self.tau) / (self.inp.npx * self.sigma_size)
         if w is not None:
             pos = pos * w
         if idm is not None:
@@ -68,10 +70,10 @@ class StrategyBuilder:
         return pos
 
     def tradeable(self, base_pos: pd.DataFrame) -> pd.DataFrame:
-        return (base_pos.abs() * self.inp.price) >= 20 * self.min_notional
+        return (base_pos.abs() * self.inp.npx) >= 20 * self.min_notional
 
     def raw(self, n: int) -> pd.DataFrame:
-        return self._memo(("raw", n), lambda: Forecaster.ewmac_raw(self.inp.price, n, 4 * n, self.sigma))
+        return self._memo(("raw", n), lambda: Forecaster.ewmac_raw(self.inp.price, n, 4 * n, self.sigma, self.inp.notional))
 
     def scalar(self, n: int) -> pd.Series:
         return self._memo(("scalar", n), lambda: Forecaster.pooled_scalar(self.raw(n), BOOK_SCALAR[n], self.min_pooled))
@@ -85,7 +87,8 @@ class StrategyBuilder:
 
     def rule_ok(self, n: int, budget: float = 0.15) -> pd.DataFrame:
         annual = self.cost_sr.mul(self.turnover(n), axis=0) + self.funding_sr
-        return (annual < budget) & self.forecast(n).notna()
+        ok = (annual < budget) & self.forecast(n).notna()
+        return ok if self.allowed_rules is None or n in self.allowed_rules else ok & False
 
     def idm(self, forecast: pd.DataFrame, weights: pd.DataFrame) -> pd.Series:
         pos_frac = (forecast / 10 * self.tau / self.sigma).shift(1)
@@ -103,7 +106,7 @@ class StrategyBuilder:
                 on = W[i] > 0
                 if on.any():
                     out[i] = Diversification.multiplier(filled[which[i]][np.ix_(on, on)], W[i, on] / W[i, on].sum(),
-                                                        self.dm_cap)
+                                                        self.idm_cap)
         return pd.Series(out, index=weights.index).ewm(span=30).mean()
 
     def portfolio_target(self, forecast: pd.DataFrame, active: pd.DataFrame) -> Targets:
@@ -128,7 +131,7 @@ class StrategyBuilder:
         sized = base_pos is not None
         denom = self.capital if sized else notional.shift(1).replace(0, np.nan)
         r_i = (total / denom).where(hold.shift(1).abs() > 0)
-        per = pd.DataFrame({c: Performance.metrics(r_i[c], target_vol=self.tau if sized else None) for c in r_i}).T
+        per = pd.DataFrame({c: Performance.metrics(r_i[c], target_vol=self.tau if sized else None) for c in r_i}).T.infer_objects()
         per["asset_class"] = self.inp.classes
         per["cost_drag_ann"] = comp["cost"].sum() / self.capital / (r_i.notna().sum() / DAYS) if sized else np.nan
         num = per.select_dtypes("number")
@@ -182,7 +185,7 @@ class StrategyBuilder:
 
     def step2_static_vol(self) -> Result:
         sig = Volatility.static(self.inp.ret.where(self.inp.eligible))
-        base = (self.capital * self.tau) / self.inp.price.mul(sig, axis=1)
+        base = (self.capital * self.tau) / self.inp.npx.mul(sig, axis=1)
         ok = self.base_active & self.tradeable(base)
         r = self.finish("step2_static_vol (IN-SAMPLE sigma)", base.where(ok), base_pos=base, single=True)
         r.extra["note"] = "full-sample sigma: look-ahead by design (book strategy 2), for comparison only"
@@ -243,7 +246,7 @@ class StrategyBuilder:
                         continue
                     sel = [i for i in range(len(RULES)) if (int(c) >> i) & 1]
                     vals[block == c] = Diversification.multiplier(corrs[d][np.ix_(sel, sel)],
-                                                                  np.full(len(sel), 1 / len(sel)), self.dm_cap)
+                                                                  np.full(len(sel), 1 / len(sel)), self.fdm_cap)
                 out[rows] = vals
         return pd.DataFrame(out, index=idx, columns=code.columns).ewm(span=30).mean()
 
@@ -263,8 +266,9 @@ class StrategyBuilder:
 
     def benchmarks(self) -> dict:
         out = {}
-        if "BTC" in self.inp.ret.columns:
-            out["btc_buy_hold"] = self.inp.ret["BTC"]
+        for code in ("BTC", "BITCOIN", "SP500"):
+            if code in self.inp.ret.columns:
+                out[f"{code.lower()}_buy_hold"] = self.inp.ret[code]
         out["long_only_portfolio"] = self.long_only_returns()
         return out
 

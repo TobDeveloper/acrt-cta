@@ -27,8 +27,9 @@ class Volatility:
 
 class Forecaster:
     @staticmethod
-    def ewmac_raw(price: pd.DataFrame, fast: int, slow: int, sigma_ann: pd.DataFrame) -> pd.DataFrame:
-        sigma_p = price * sigma_ann / SQ
+    def ewmac_raw(price: pd.DataFrame, fast: int, slow: int, sigma_ann: pd.DataFrame,
+                  notional: pd.DataFrame | None = None) -> pd.DataFrame:
+        sigma_p = (price if notional is None else notional) * sigma_ann / SQ
         ma_f = price.ewm(span=fast, min_periods=slow).mean()
         ma_s = price.ewm(span=slow, min_periods=slow).mean()
         return (ma_f - ma_s) / sigma_p.replace(0, np.nan)
@@ -39,10 +40,18 @@ class Forecaster:
         n = x.notna().sum(axis=1).cumsum().shift(1)
         return s, n
 
+    @staticmethod
+    def cross_mean(raw: pd.DataFrame, clip: float = 5.0) -> pd.Series:
+        a = raw.abs()
+        return a.clip(upper=a.median(axis=1) * clip, axis=0).mean(axis=1)
+
     @classmethod
     def pooled_scalar(cls, raw: pd.DataFrame, prior: float, min_obs: int = 5000) -> pd.Series:
-        s, n = cls._pooled_running(raw.abs())
-        return (10 * n / s).where(n >= min_obs, prior)
+        med = cls.cross_mean(raw)
+        s = med.fillna(0).cumsum().shift(1)
+        days = med.notna().cumsum().shift(1)
+        n = raw.notna().sum(axis=1).cumsum().shift(1)
+        return (10 * days / s).where(n >= min_obs, prior)
 
     @classmethod
     def pooled_turnover(cls, forecast: pd.DataFrame, prior: float, min_obs: int = 5000) -> pd.Series:

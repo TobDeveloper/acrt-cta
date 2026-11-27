@@ -1,4 +1,4 @@
-import _bootstrap  # noqa: F401
+import _bootstrap
 from acrt.pipeline import DataPipeline
 
 if __name__ == "__main__":

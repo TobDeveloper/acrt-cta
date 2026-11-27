@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from acrt.strategy.core import Diversification, Execution, Forecaster, Weighting
+from acrt.strategy.core import Diversification, Execution, Forecaster, Volatility, Weighting
 from acrt.strategy.engine import CostModel, Inputs, Ledger, Performance
 from acrt.strategy.grouping import Grouper
 from acrt.strategy.montecarlo import MonteCarlo, StationaryBootstrap
@@ -67,6 +67,20 @@ def test_scalar_and_turnover_use_only_past():
     assert t.iloc[3] == pytest.approx(365 * 0.5)
 
 
+def test_scalar_robust_to_one_crashed_instrument():
+    idx = pd.date_range("2024-01-01", periods=400, tz="UTC")
+    rng = np.random.default_rng(3)
+    raw = pd.DataFrame(rng.normal(0, 5, (400, 20)), index=idx)
+    clean = Forecaster.pooled_scalar(raw, prior=2.0, min_obs=100).iloc[-1]
+    raw.iloc[200:, 0] = 1e6
+    assert Forecaster.pooled_scalar(raw, prior=2.0, min_obs=100).iloc[-1] == pytest.approx(clean, rel=0.15)
+
+
+def test_single_instrument_summary_has_medians():
+    m = StrategyBuilder(panel(seed=8), CFG).step1_buy_hold_unit().metrics
+    assert np.isfinite(m["median_sharpe"]) and np.isfinite(m["median_ann_vol"])
+
+
 def test_ewmac_scalar_close_to_book_on_random_walk():
     rng = np.random.default_rng(11)
     idx = pd.date_range("2000-01-01", periods=6000, freq="D", tz="UTC")
@@ -74,11 +88,12 @@ def test_ewmac_scalar_close_to_book_on_random_walk():
     from acrt.strategy.core import Volatility
     sig = Volatility.blended(price / price.shift(1) - 1)
     raw = Forecaster.ewmac_raw(price, 16, 64, sig)
-    assert 10 / raw.abs().stack().mean() == pytest.approx(4.10, rel=0.15)
+    assert 10 / Forecaster.cross_mean(raw).mean() == pytest.approx(4.10, rel=0.15)
 
 
 def test_no_lookahead_in_strategy9():
     full = panel(seed=1)
+    full.cost_ref_sigma = Volatility.blended(full.ret).ffill().iloc[-1]
     cut_at = full.price.index[800]
     tgt_full = StrategyBuilder(full, CFG).strategy9_targets()[0].target
     trunc = dataclasses.replace(full, **{k: getattr(full, k)[getattr(full, k).index <= cut_at]
@@ -135,6 +150,26 @@ def test_exit_after_last_price_is_charged():
     comp = Ledger(inp).pnl(hold)
     assert comp["price"]["A"].sum() == pytest.approx(10.0)
     assert comp["cost"]["A"].tolist() == pytest.approx([-0.1, 0.0, -0.11, 0.0])
+
+
+def test_costs_scale_with_volatility_regime():
+    idx = pd.date_range("2024-01-01", periods=600, tz="UTC")
+    rng = np.random.default_rng(9)
+    r = np.r_[rng.normal(0, 0.04, 300), rng.normal(0, 0.02, 300)]
+    price = pd.DataFrame({"A": 100 * np.exp(np.cumsum(r))}, index=idx)
+    zero = pd.DataFrame({"A": 0.0}, index=idx)
+    inp = Inputs(price, zero, price.pct_change(), price.notna(), pd.Series({"A": "crypto"}), None,
+                 pd.Series({"A": 0.001}), pd.Series({"A": np.nan}), pd.Series({"A": 10.0}), [], fee=pd.Series({"A": 0.0004}))
+    u = CostModel(inp).unit_cost(price)["A"]
+    assert u.iloc[-1] == pytest.approx(0.001)
+    assert 0.0004 + 0.0006 * 1.6 < u.iloc[250] < 0.0004 + 0.0006 * 2.6
+    flat = CostModel(dataclasses.replace(inp, cost_regime=False)).unit_cost(price)["A"]
+    assert (flat == 0.001).all()
+
+
+def test_book_classes_cap_fdm_at_2_and_idm_at_2_5():
+    b = StrategyBuilder(panel(seed=9), CFG)
+    assert b.fdm_cap == 2.0 and b.idm_cap == 2.5
 
 
 def test_idm_uses_single_shift():
@@ -227,3 +262,58 @@ def test_coingecko_mapping():
     g = Grouper.coingecko(pd.Index(cls.index), cls, cats, mapping)
     assert g["BTC"] == "crypto:majors" and g["DOGE"] == "crypto:meme" and g["SOL"] == "crypto:l1"
     assert g["AAVE"] == "crypto:defi" and g["TSLA"] == "equity" and g["XX"] == "crypto:no_coingecko_data"
+
+
+def test_backfill_eligibility_and_research_instruments(tmp_path):
+    import shutil
+    from pathlib import Path
+    from acrt.config import Settings
+    from acrt.pipeline import DataPipeline
+    from acrt.strategy.engine import InputLoader
+    cfg_dir = tmp_path / "config"
+    cfg_dir.mkdir()
+    shutil.copy(Path(__file__).resolve().parents[1] / "config" / "settings.yaml", cfg_dir)
+    shutil.copy(Path(__file__).resolve().parents[1] / "config" / "aliases.yaml", cfg_dir)
+    pd.DataFrame({"instrument": ["BTC"], "asset_class": ["crypto"], "include": ["1"], "hl_coin": ["BTC"], "notes": [""]}) \
+        .to_csv(cfg_dir / "universe.csv", index=False)
+    pd.DataFrame({"instrument": ["EQ_DAX"], "asset_class": ["research"], "yahoo": ["^GDAXI"], "note": ["DAX"]}) \
+        .to_csv(cfg_dir / "research_instruments.csv", index=False)
+    pd.DataFrame({"instrument": ["EQ_DAX"], "book_class": ["equity"], "book_group": ["european"], "note": [""]}) \
+        .to_csv(cfg_dir / "book_classes.csv", index=False)
+    s = Settings(root=tmp_path)
+    s.ensure_dirs()
+    u = DataPipeline(s).universe()
+    assert set(u["instrument"]) == {"BTC", "EQ_DAX"} and u.set_index("instrument").loc["EQ_DAX", "yahoo"] == "^GDAXI"
+    idx = pd.date_range("2020-01-01", periods=100, tz="UTC", name="time_utc")
+    px = pd.DataFrame({"BTC": np.linspace(100, 200, 100), "EQ_DAX": np.r_[[np.nan] * 10, np.linspace(10, 20, 90)]}, index=idx)
+    s.panel_dir.mkdir(parents=True, exist_ok=True)
+    px.to_csv(s.panel_dir / "price_series.csv")
+    (px * 0).to_csv(s.panel_dir / "funding_series.csv")
+    px.pct_change().to_csv(s.panel_dir / "total_return.csv")
+    (px * 0).fillna(0).to_csv(s.panel_dir / "eligible.csv")
+    s.cfg["strategy"].update(dataset="perps", eligibility="backfill", backfill_min_history_days=60, classification="book")
+    inp = InputLoader(s).load()
+    assert inp.classes.to_dict() == {"BTC": "metals_crypto", "EQ_DAX": "equity"}
+    assert inp.eligible["BTC"].idxmax() == idx[59] and inp.eligible["EQ_DAX"].idxmax() == idx[69]
+    s.cfg["strategy"]["eligibility"] = "perp"
+    assert not InputLoader(s).load().eligible.any().any()
+
+
+def test_scalar_targets_average_absolute_forecast_of_10():
+    rng = np.random.default_rng(12)
+    idx = pd.date_range("2020-01-01", periods=3000, tz="UTC")
+    raw = pd.DataFrame(rng.standard_t(6, (3000, 30)), index=idx)
+    sc = Forecaster.pooled_scalar(raw, prior=1.0, min_obs=1000)
+    assert (raw.abs().mul(sc, axis=0)).stack().mean() == pytest.approx(10, rel=0.03)
+
+
+def test_cscv_pbo_noise_vs_real_edge():
+    from acrt.strategy.pbo import CSCV
+    rng = np.random.default_rng(13)
+    idx = pd.date_range("2000-01-01", periods=4000, tz="UTC")
+    noise = pd.DataFrame(rng.normal(0, 0.01, (4000, 12)), index=idx)
+    assert 0.3 < CSCV(10).run(noise)["pbo"] < 0.7
+    edge = noise.copy()
+    edge[0] += 0.0015
+    res = CSCV(10).run(edge)
+    assert res["pbo"] < 0.05 and res["prob_oos_loss"] < 0.05

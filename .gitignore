@@ -8,3 +8,8 @@ logs/
 *.tgz
 *.zip
 .DS_Store
+docs/img/*
+!docs/img/data_funnel.png
+docs/backtest_report.md
+*.png
+!docs/img/data_funnel.png

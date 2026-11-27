@@ -56,7 +56,7 @@ INIT,crypto,1,1,INIT,5400133,1.0,,0,,,,initia,,INITUSDT,INIT-USDT,,
 INJ,crypto,1,1,INJ,2162800,1.0,,0,,,,injective-protocol,,INJUSDT,INJ-USDT,,
 INTC,equity,1,1,xyz:INTC,10968786,1.0,stocks,0,,,,,intel,,,INTC,
 IREN,equity,1,1,xyz:IREN,3511531,1.0,stocks,0,,,,,iren,,,IREN,
-JP225,equity_index,1,1,xyz:JP225,3504925,1.0,indices,0,,,,,,,,,
+JP225,equity_index,1,1,xyz:JP225,3504925,1.0,indices,0,,,,,,,,^N225,
 JPY,fx,1,1,xyz:JPY,1649464,1.0,fx,0,,,,,,,,JPY=X,
 JUP,crypto,1,1,JUP,2339803,1.0,,0,,,,jupiter-exchange-solana,,JUPUSDT,JUP-USDT,,
 KIOXIA,equity,1,1,xyz:KIOXIA,8792293,1.0,stocks,0,,,,,,,,KIOXIA,
@@ -268,7 +268,7 @@ HBAR,crypto,1,1,HBAR,996277,1.0,,0,,,,hedera-hashgraph,,HBARUSDT,HBAR-USDT,,
 HEMI,crypto,1,1,HEMI,71496,1.0,,0,,,,hemi,,HEMIUSDT,,,
 HIMS,equity,1,1,xyz:HIMS,334992,1.0,stocks,0,,,,,hims-hers-health,,,HIMS,
 HMSTR,crypto,1,1,HMSTR,118533,1.0,,0,,,,,,HMSTRUSDT,HMSTR-USDT,,no CoinGecko match in top coins
-HO,commodity,1,1,xyz:HO,116906,1.0,commodities,0,,,,,,,,,
+HO,commodity,1,1,xyz:HO,116906,1.0,commodities,0,,,,,,,,HO=F,
 HPOS,crypto,1,1,HPOS,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
 HYPE_crypto,crypto,0,0,HYPE,342452500,1.0,,0,,,,hyperliquid,,HYPEUSDT,HYPE-USDT,,not found in latest discovery
 HYPE_other,other,0,0,hyna:HYPE,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); asset class unknown - set it by hand; not found in latest discovery
@@ -294,7 +294,7 @@ JPN225,other,1,1,km:JPN225,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship
 JTO,crypto,1,1,JTO,307835,1.0,,0,,,,jito-governance-token,,JTOUSDT,JTO-USDT,,
 KAITO,crypto,1,1,KAITO,191589,1.0,,0,,,,kaito,,KAITOUSDT,KAITO-USDT,,
 KAS,crypto,1,1,KAS,236646,1.0,,0,,,,kaspa,,,KAS-USDT,,
-KR200,equity_index,1,1,xyz:KR200,823179,1.0,indices,0,,,,,,,,,
+KR200,equity_index,1,1,xyz:KR200,823179,1.0,indices,0,,,,,,,,^KS200,
 KRW,fx,1,1,xyz:KRW,0,1.0,fx,1,,,,,,,,,delisted perp (kept for survivorship)
 KSTR,equity,1,1,xyz:KSTR,119672,1.0,stocks,0,,,,,,,,KSTR,
 KWEB,etf,1,1,cash:KWEB,0,1.0,,1,,,,,kraneshares-csi-china-internet-etf,,,KWEB,delisted perp (kept for survivorship)
@@ -342,7 +342,7 @@ NEIROETH,crypto,1,1,NEIROETH,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorsh
 NEO,crypto,1,1,NEO,72140,1.0,,0,,,,neo,,NEOUSDT,NEO-USDT,,
 NET,equity,1,1,xyz:NET,196153,1.0,stocks,0,,,,,cloudflare,,,NET,
 NFTI,crypto,1,1,NFTI,0,1.0,,1,,,,,,,,,delisted perp (kept for survivorship); no CoinGecko match in top coins
-NIFTY,equity_index,1,1,xyz:NIFTY,27439,1.0,indices,0,,,,,,,,,
+NIFTY,equity_index,1,1,xyz:NIFTY,27439,1.0,indices,0,,,,,,,,^NSEI,
 NIL,crypto,1,1,NIL,155065,1.0,,0,,,,nillion,,NILUSDT,NIL-USDT,,
 NOK,equity,1,1,xyz:NOK,115915,1.0,stocks,0,,,,,nokia,,,NOK,
 NOT,crypto,1,1,NOT,46367,1.0,,0,,,,notcoin,,NOTUSDT,NOT-USDT,,
@@ -412,7 +412,7 @@ SILVER_commodity,commodity,1,1,xyz:SILVER,105577266,1.0,commodities,0,,,,,silver
 SILVER_other,other,1,1,hyna:SILVER,0,1.0,,1,,,,,silver,,,SI=F,delisted perp (kept for survivorship); asset class unknown - set it by hand
 SILVERJM,equity_index,1,1,vntl:SILVERJM,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
 SKR,crypto,1,1,SKR,231504,1.0,,0,,,,seeker,,,SKR-USDT,,
-SMALL2000,equity_index,1,1,km:SMALL2000,0,1.0,indices,1,,,,,,,,,delisted perp (kept for survivorship)
+SMALL2000,equity_index,1,1,km:SMALL2000,0,1.0,indices,1,,,,,,,,^RUT,delisted perp (kept for survivorship)
 SMCI,equity,1,1,para:SMCI,222901,1.0,stocks,0,,,,,super-micro-computer,,,SMCI,
 SMH,equity,1,1,xyz:SMH,547626,1.0,stocks,0,,,,,,,,SMH,
 SNAP,equity,1,1,xyz:SNAP,0,1.0,,1,,,,,snap,,,SNAP,delisted perp (kept for survivorship)

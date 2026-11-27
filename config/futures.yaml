@@ -1,0 +1,53 @@
+source: carver_pysystemtrade
+exclude_asset_classes: [Sector, Housing, Other, SingleStock, Weather, CommodityIndex]
+variant_suffixes: [_mini, _micro, -mini, -micro]
+same_market:
+  ALUMINIUM_LME: ALUMINIUM
+  COPPER_LME: COPPER
+  COCOA_LDN: COCOA
+  CRUDE_ICE: CRUDE_W
+  GASOILINE_ICE: GASOILINE
+  WHEAT_ICE: WHEAT
+  HEATOIL-ICE: HEATOIL
+  BRENT-LAST: BRENT_W
+  GAS-PEN: GAS-LAST
+  CNH-onshore: CNH
+  EURIBOR-ICE: EURIBOR
+  ETHER: ETHEREUM
+  JGB-SGX: JGB
+  COTTON2: COTTON
+book_class:
+  Bond: bonds_rates
+  STIR: bonds_rates
+  Equity: equity
+  FX: fx
+  Metals: metals_crypto
+  OilGas: energies
+  Ags: agricultural
+  Vol: volatility
+groups:
+  metals_crypto:
+    crypto: [BITCOIN, ETHEREUM]
+    precious: [GOLD, SILVER, PLAT, PALLAD]
+    default: industrial
+  energies:
+    crude: [CRUDE_W, BRENT_W]
+    gas: [GAS_US, GAS-LAST]
+    products: [GASOIL, GASOILINE, HEATOIL, ETHANOL]
+    default: other_energy
+  agricultural:
+    grains: [CORN, WHEAT, REDWHEAT, MILLWHEAT, OATIES, RICE, SOYBEAN, SOYMEAL, SOYOIL, CANOLA]
+    softs: [COCOA, COFFEE, ROBUSTA, COTTON, OJ, SUGAR11, SUGAR16, SUGAR_WHITE, LUMBER-new]
+    meats: [LEANHOG, LIVECOW, FEEDCOW]
+    dairy: [BUTTER, CHEESE, MILK, MILKDRY, MILKWET, WHEY]
+    default: ag_index
+  fx:
+    cross: [AUDJPY, CHFJPY, EURAUD, EURCAD, EURCHF, GBPCHF, GBPEUR, GBPJPY, YENEUR]
+    emerging: [BRE, CLP, CNH, CZK, INR, IRS, KRWUSD, MXP, PLN, RUR, SGD, TWD, ZAR]
+    default: developed
+  bonds_rates:
+    default: region
+  equity:
+    default: region
+  volatility:
+    default: region

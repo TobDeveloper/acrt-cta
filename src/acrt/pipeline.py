@@ -57,6 +57,11 @@ class DataPipeline:
         if not self.s.universe_file.exists():
             raise SystemExit("config/universe.csv not found. Run scripts/discover_universe.py first.")
         u = pd.read_csv(self.s.universe_file, dtype=str).fillna("")
+        research = self.s.config_dir / "research_instruments.csv"
+        if research.exists():
+            r = pd.read_csv(research, dtype=str).fillna("")
+            r = r[~r["instrument"].isin(u["instrument"])].assign(include="1", notes=lambda x: "research: " + x["note"])
+            u = pd.concat([u, r.drop(columns=["note"])], ignore_index=True).fillna("")
         if only_included:
             u = u[u["include"].str.strip().isin(TRUE)]
         if only:
@@ -198,6 +203,14 @@ class DataPipeline:
 
     def build(self) -> None:
         DatasetBuilder(self).run()
+
+    def build_futures(self, force: bool = False) -> pd.DataFrame:
+        from .futures import FuturesDataset
+        from .sources.carver import CarverFutures
+        ds = FuturesDataset(self.s, CarverFutures(self.client), int(self.s.section("panel").get("max_ffill_days", 4)))
+        got = ds.download(force=force)
+        log.info("Carver futures downloaded or cached: %d", len(got))
+        return ds.build()
 
     def snapshot_costs(self, spreads_only: bool = False) -> None:
         self.s.load_env()

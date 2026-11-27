@@ -1,0 +1,27 @@
+instrument,asset_class,yahoo,note
+BOND_SHY,research,SHY,US Treasury 1-3y ETF (proxy for 2-year bond futures; total return)
+BOND_IEI,research,IEI,US Treasury 3-7y ETF (proxy for 5-year bond futures)
+BOND_IEF,research,IEF,US Treasury 7-10y ETF (proxy for 10-year bond futures)
+BOND_TLT,research,TLT,US Treasury 20y+ ETF (proxy for 30-year bond futures)
+AG_CORN,research,CORN,Teucrium corn ETF (rolls corn futures)
+AG_WHEAT,research,WEAT,Teucrium wheat ETF (rolls wheat futures)
+AG_SOY,research,SOYB,Teucrium soybean ETF (rolls soybean futures)
+AG_SUGAR,research,CANE,Teucrium sugar ETF (rolls sugar futures)
+VOL_VIXY,research,VIXY,ProShares VIX short-term futures ETF (proxy for VIX futures)
+FX_AUD,research,AUDUSD=X,AUD/USD
+FX_CAD,research,CAD=X,USD/CAD
+FX_CHF,research,CHF=X,USD/CHF
+FX_NZD,research,NZDUSD=X,NZD/USD
+FX_MXN,research,MXN=X,USD/MXN
+FX_INR,research,INR=X,USD/INR
+FX_BRL,research,BRL=X,USD/BRL
+FX_ZAR,research,ZAR=X,USD/ZAR
+FX_CNH,research,CNH=X,USD/CNH
+FX_KRW,research,KRW=X,USD/KRW
+EQ_DOW,research,^DJI,Dow Jones Industrial Average
+EQ_DAX,research,^GDAXI,DAX
+EQ_ESTX50,research,^STOXX50E,Euro Stoxx 50
+EQ_FTSE,research,^FTSE,FTSE 100
+EQ_CAC,research,^FCHI,CAC 40
+EQ_HSI,research,^HSI,Hang Seng
+EQ_TWII,research,^TWII,Taiwan weighted index

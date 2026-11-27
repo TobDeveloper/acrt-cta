@@ -53,6 +53,7 @@ stitch:
     rates:        [hyperliquid_perp, binance_perp, manual]
     volatility:   [hyperliquid_perp, binance_perp, manual]
     other:        [hyperliquid_perp, binance_perp, coingecko, coingecko_rwa, yahoo, manual]
+    research:     [yahoo, manual]   # config/research_instruments.csv: markets with no perp in our data yet
 
 # ---------------------------------------------------------------------------
 # Cleaning (step 04, see src/acrt/clean.py). Every change goes to
@@ -90,6 +91,8 @@ http:
     api.kucoin.com: 0.35
     api.hyperliquid.xyz: 0.05       # Hyperliquid pacing is done by a weight budget (1200/min per IP) in sources/hyperliquid.py
     yahoo: 0.5
+    raw.githubusercontent.com: 0.1
+    api.github.com: 1.0
 
 # ---------------------------------------------------------------------------
 # Funding history (step 03). Hyperliquid funding is hourly and paginated, so a
@@ -120,20 +123,28 @@ strategy:
   risk_target: 0.25             # tau, annualised
   execution_lag_days: 1         # signal at 00:00 UTC day t, traded at day t+1's close (0 = same snapshot)
   forecast_cap: 20
-  div_multiplier_cap: 2.5       # FDM and IDM cap (the book caps FDM at 2; you chose 2.5)
+  fdm_cap: 2.0                  # book appendix B: cap the FDM at 2
+  idm_cap: 2.5                  # book appendix B: cap the IDM at 2.5
   buffer_fraction: 0.10         # Monte Carlo (script 08) suggests a value; change it here
   rule_cost_budget_sr: 0.15     # step 8 rule filter
   bh_cost_budget_sr: 0.10       # step 3/4 buy-and-hold filter
   impact_model: true            # size-dependent slippage from the order-book impact curve
   impact_adv_scaling: true      # same share of daily volume -> same impact (older, thinner markets cost more)
+  cost_regime_scaling: true     # book p.133: spread/slippage scale with volatility then vs now; fees stay a fixed %
+  cost_regime_clip: [0.2, 5.0]  # bounds on the volatility ratio, guards against broken data
   capacity_multiples: [1, 10, 100]   # report cost drag if capital were this many times larger
   min_order_notional_usd: 10    # UNVERIFIED for Hyperliquid - positions under 20x this are dropped
   default_cost_per_trade: 0.0006  # used until costs_and_specs.csv exists
   min_pooled_obs: 5000          # pooled observations before data-estimated scalars/turnovers replace book values
   recalc_freq: MS               # monthly re-estimation of IDM/FDM correlations (strictly past data)
-  exclude_classes: [other]
+  dataset: futures              # futures = Carver's back-adjusted futures 1970s-today (data/panel_futures); perps = our perp/crypto/RWA panel
+  eligibility: backfill         # backfill = tradable once 60+ days of price history exist (backfill counts); perp = only while a liquid perp is listed
+  backfill_min_history_days: 60
+  classification: book          # book = the book's 7 asset classes from config/book_classes.csv; universe = our own classes
+  crypto_book_class: metals_crypto   # the book files Bitcoin/Ethereum under Metals
+  exclude_classes: [other]      # used only when classification: universe
   grouping:
-    method: residual            # residual | coingecko | none
+    method: book                # book (sub-groups in book_classes.csv) | residual | coingecko | none
     classes:                    # asset class -> market factor removed before clustering
       crypto: BTC
       equity: NASDAQ100
@@ -141,6 +152,7 @@ strategy:
     window_days: 730            # past window used at each recalc
     min_obs: 180                # days of history needed to be clustered (else group "new")
     recalc: YS                  # yearly, using only data before the recalc date
+  oos_start_futures: "2022-01-01"   # futures: data after the book's own backtest; perps use oos_start
   oos_start: "2026-01-01"       # held-out period: never look at it while designing
   monte_carlo:
     samples: 50

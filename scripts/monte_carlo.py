@@ -1,4 +1,4 @@
-import _bootstrap  # noqa: F401
+import _bootstrap
 from acrt.pipeline import DataPipeline
 from acrt.strategy.run import BacktestRunner
 

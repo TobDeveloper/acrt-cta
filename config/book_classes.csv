@@ -1,0 +1,68 @@
+instrument,book_class,book_group,note
+NASDAQ100,equity,us,Nasdaq-100
+SP500,equity,us,S&P 500
+SMALL2000,equity,us,Russell 2000
+USTECH,equity,us,US tech index
+MAG7,equity,us,US sector basket
+BIOTECH,equity,us,US sector
+DEFENSE,equity,us,US sector
+ENERGY,equity,us,US sector
+INFOTECH,equity,us,US sector
+NUCLEAR,equity,us,US sector
+ROBOT,equity,us,US sector
+SEMIS,equity,us,US sector
+GLDMINE_equity_index,equity,us,gold miners index
+GOLDJM,equity,us,junior gold miners
+SILVERJM,equity,us,junior silver miners
+JP225,equity,asian,Nikkei 225
+KR200,equity,asian,KOSPI 200
+NIFTY,equity,asian,Nifty 50
+IBOV,equity,latam,Ibovespa
+EUR_fx,fx,developed,EUR/USD
+GBP,fx,developed,GBP/USD
+JPY,fx,developed,USD/JPY
+DXY,fx,developed,US dollar index
+GOLD_commodity,metals_crypto,precious,gold
+SILVER_commodity,metals_crypto,precious,silver
+PLATINUM,metals_crypto,precious,platinum
+PALLADIUM,metals_crypto,precious,palladium
+COPPER,metals_crypto,industrial,copper
+ALUMINIUM,metals_crypto,industrial,aluminium
+WTI,energies,crude,WTI crude
+BRENT,energies,crude,Brent crude
+NATGAS,energies,gas,Henry Hub natural gas
+TTF,energies,gas,Dutch TTF gas
+HO,energies,products,heating oil
+URANIUM,energies,uranium,uranium
+CORN,agricultural,grains,corn
+WHEAT,agricultural,grains,wheat
+SOY,agricultural,grains,soybeans
+VIX,volatility,us,VIX
+VOL,volatility,us,volatility index
+BVIV,volatility,crypto,bitcoin implied volatility
+BOND_SHY,bonds_rates,us_treasury,SHY ETF
+BOND_IEI,bonds_rates,us_treasury,IEI ETF
+BOND_IEF,bonds_rates,us_treasury,IEF ETF
+BOND_TLT,bonds_rates,us_treasury,TLT ETF
+AG_CORN,agricultural,grains,CORN ETF
+AG_WHEAT,agricultural,grains,WEAT ETF
+AG_SOY,agricultural,grains,SOYB ETF
+AG_SUGAR,agricultural,softs,CANE ETF
+VOL_VIXY,volatility,us,VIXY ETF
+FX_AUD,fx,developed,AUD/USD
+FX_CAD,fx,developed,USD/CAD
+FX_CHF,fx,developed,USD/CHF
+FX_NZD,fx,developed,NZD/USD
+FX_MXN,fx,emerging,USD/MXN
+FX_INR,fx,emerging,USD/INR
+FX_BRL,fx,emerging,USD/BRL
+FX_ZAR,fx,emerging,USD/ZAR
+FX_CNH,fx,emerging,USD/CNH
+FX_KRW,fx,emerging,USD/KRW
+EQ_DOW,equity,us,Dow Jones
+EQ_DAX,equity,european,DAX
+EQ_ESTX50,equity,european,Euro Stoxx 50
+EQ_FTSE,equity,european,FTSE 100
+EQ_CAC,equity,european,CAC 40
+EQ_HSI,equity,asian,Hang Seng
+EQ_TWII,equity,asian,Taiwan

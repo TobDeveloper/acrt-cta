@@ -69,3 +69,20 @@ def test_cost_table_and_speed_limit():
     mt = 0.15 / (t.loc["BTC", "cost_per_trade_taker"] / vol)
     assert t.loc["BTC", "allowed_ewmac"] == " ".join(f"EWMAC{n}" for n, x in EWMAC_TURNOVER.items() if x * 365 / 256 < mt)
     assert t.loc["TSLA", "n_rules"] < t.loc["BTC", "n_rules"]
+
+
+def test_spread_file_stays_readable_when_order_sizes_change(tmp_path):
+    from acrt.costs import CostRecorder
+
+    class HL:
+        def l2_book(self, coin):
+            return {"levels": [[{"px": "100", "sz": "5000"}], [{"px": "101", "sz": "5000"}]]}
+
+    rec = CostRecorder(HL(), {"costs": {}}, tmp_path)
+    rec.snapshot_spreads(["A", "B"], [10000, 100000], tmp_path)
+    rec.snapshot_spreads(["A", "B"], [1000, 10000, 50000, 100000, 250000], tmp_path)
+    rec.snapshot_spreads(["A"], [10000, 100000], tmp_path)
+    df = pd.read_csv(next(tmp_path.glob("spreads_*.csv")))
+    assert len(df) == 5
+    assert [c for c in df.columns if c.startswith("impact")] == [f"impact_bps_{n}" for n in (1000, 10000, 50000, 100000, 250000)]
+    assert df["impact_bps_1000"].notna().sum() == 2 and df["impact_bps_10000"].notna().all()

@@ -7,7 +7,7 @@ import math
 import numpy as np
 import pandas as pd
 
-from .core import DAYS, RULES, Diversification
+from .core import DAYS, RULES, Diversification, Forecaster
 from .engine import Inputs
 from .steps import StrategyBuilder
 
@@ -31,15 +31,18 @@ class StationaryBootstrap:
     @staticmethod
     def resample(inp: Inputs, idx: np.ndarray) -> Inputs:
         P = inp.price
-        r = (P / P.shift(1) - 1).to_numpy()[idx]
+        r = ((P - P.shift(1)) / inp.npx.shift(1)).to_numpy()[idx]
         have = P.notna().to_numpy()[idx]
-        logp = np.cumsum(np.nan_to_num(np.log1p(r)), axis=0)
-        frame = lambda a: pd.DataFrame(a, index=P.index, columns=P.columns)  # noqa: E731
+        logp = np.cumsum(np.nan_to_num(np.log1p(np.clip(r, -0.99, None))), axis=0)
+
+        def frame(a: np.ndarray) -> pd.DataFrame:
+            return pd.DataFrame(a, index=P.index, columns=P.columns)
+
         price = frame(np.where(have, 100 * np.exp(logp), np.nan))
         funding = frame(inp.funding.to_numpy()[idx])
         adv = None if inp.adv30 is None else frame(inp.adv30.reindex_like(P).to_numpy()[idx])
         return dataclasses.replace(inp, price=price, funding=funding, ret=price / price.shift(1) - 1 - funding.fillna(0.0),
-                                   eligible=frame(inp.eligible.to_numpy()[idx]), adv30=adv, notes=[])
+                                   eligible=frame(inp.eligible.to_numpy()[idx]), adv30=adv, notes=[], notional=None)
 
     def sharpe_interval(self, r: pd.Series, n: int = 2000) -> dict:
         x = r.dropna().to_numpy()
@@ -66,20 +69,23 @@ class MonteCarlo:
         if not oos_start:
             return inp
         t = pd.Timestamp(oos_start, tz="UTC")
-        cut = lambda x: None if x is None else x[x.index < t]  # noqa: E731
+
+        def cut(x):
+            return None if x is None else x[x.index < t]
+
         return dataclasses.replace(inp, price=cut(inp.price), funding=cut(inp.funding), ret=cut(inp.ret),
-                                   eligible=cut(inp.eligible), adv30=cut(inp.adv30))
+                                   eligible=cut(inp.eligible), adv30=cut(inp.adv30), notional=cut(inp.notional))
 
     def calibrate(self, inp: Inputs) -> dict:
         b = StrategyBuilder(inp, self.cfg)
         out = {}
         for n in RULES:
-            raw = b.raw(n).abs().to_numpy()
-            out[f"scalar_{n}"] = 10 / np.nanmean(raw) if np.isfinite(raw).any() else np.nan
+            med = Forecaster.cross_mean(b.raw(n))
+            out[f"scalar_{n}"] = 10 / med.mean() if med.notna().any() else np.nan
         stacked = np.stack([b.forecast(n).to_numpy().ravel() for n in RULES], axis=1)
         stacked = stacked[~np.isnan(stacked).any(axis=1)]
         if len(stacked) > 100:
-            out["fdm_all_6"] = Diversification.multiplier(np.corrcoef(stacked.T), np.full(len(RULES), 1 / len(RULES)), b.dm_cap)
+            out["fdm_all_6"] = Diversification.multiplier(np.corrcoef(stacked.T), np.full(len(RULES), 1 / len(RULES)), b.fdm_cap)
         t, _, _ = b.strategy9_targets()
         live = t.weights.sum(axis=1) > 0
         out["idm_median"] = float(t.idm[live].median()) if live.any() else np.nan

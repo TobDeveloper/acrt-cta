@@ -1,4 +1,4 @@
-import _bootstrap  # noqa: F401
+import _bootstrap
 from acrt.config import Settings
 from acrt.http import HttpClient
 
@@ -27,7 +27,7 @@ if __name__ == "__main__":
         except Exception as exc:
             print(f"  FAIL  {name}: {str(exc)[:150]}")
     try:
-        import yfinance  # noqa: F401
+        import yfinance
         print("  OK    yfinance installed")
     except ImportError:
         print("  FAIL  yfinance not installed (pip install -r requirements.txt)")

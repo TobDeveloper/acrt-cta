@@ -131,6 +131,14 @@ def test_stitch_measures_corr_even_when_nothing_to_fill():
     assert res.splices[1].status == "nothing to fill" and res.splices[1].return_corr < 0.5
 
 
+def test_stitch_rejects_flat_backfill():
+    true = walk("2021-01-01", 200, 14)
+    flat = pd.Series(113.16, index=true.index)
+    flat.iloc[:50] = flat.iloc[:50] * np.repeat([1, 10], 25)
+    res = ST.stitch({"hyperliquid_perp": true.iloc[150:], "yahoo": flat}, ["hyperliquid_perp", "yahoo"])
+    assert len(res.frame) == 50 and res.splices[1].status == "rejected: no price movement on the overlap"
+
+
 def test_brand_new_primary_still_gets_history():
     true = walk("2014-01-01", 1000, 11)
     res = Stitcher(min_overlap=5).stitch({"hyperliquid_perp": true.iloc[-2:], "yahoo": true * 1.3}, ["hyperliquid_perp", "yahoo"])

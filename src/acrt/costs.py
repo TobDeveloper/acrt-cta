@@ -176,6 +176,21 @@ class CostRecorder:
         log.info("Specs: %d markets on %d dexes; fees %s", len(specs), specs["dex"].nunique() if len(specs) else 0, fee_info)
         return specs
 
+    @staticmethod
+    def append(df: pd.DataFrame, path: Path) -> None:
+        if not path.exists():
+            df.to_csv(path, index=False)
+            return
+        with open(path) as fh:
+            header = fh.readline().strip().split(",")
+        if set(df.columns) <= set(header):
+            df.reindex(columns=header).to_csv(path, mode="a", header=False, index=False)
+            return
+        both = pd.concat([pd.read_csv(path), df], ignore_index=True)
+        base = [c for c in both.columns if not c.startswith("impact_bps_")]
+        impact = sorted((c for c in both.columns if c.startswith("impact_bps_")), key=lambda c: int(c.rsplit("_", 1)[1]))
+        both[base + impact].to_csv(path, index=False)
+
     def snapshot_spreads(self, coins: list, notionals: list, out_dir: Path) -> pd.DataFrame:
         now = dt.datetime.now(dt.timezone.utc)
         rows = []
@@ -191,7 +206,7 @@ class CostRecorder:
         out_dir = Path(out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
         path = out_dir / f"spreads_{now:%Y-%m}.csv"
-        df.to_csv(path, mode="a", header=not path.exists(), index=False)
+        self.append(df, path)
         log.info("Spread snapshot: %d markets -> %s", len(df), path)
         return df
 

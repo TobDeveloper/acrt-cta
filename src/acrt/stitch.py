@@ -76,6 +76,9 @@ class Stitcher:
         if len(overlap) < max(1, min(self.min_overlap, len(close))):
             st.status = f"rejected: only {len(overlap)} shared days"
             return None
+        if np.isnan(st.return_corr) and len(overlap) >= self.min_overlap:
+            st.status = "rejected: no price movement on the overlap"
+            return None
         floor = self.min_corr_same_clock if name in SAME_CLOCK and set(source.unique()) <= set(SAME_CLOCK) else self.min_corr
         if not np.isnan(st.return_corr) and st.return_corr < floor:
             st.status = f"rejected: return correlation {st.return_corr:.2f} < {floor}"
