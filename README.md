@@ -1,4 +1,4 @@
-# ACRT-CTA — Strategy 9 (multiple trend speeds) for perps and futures
+# ACRT-CTA — Multiple trend speeds for perps and futures
 
 A replication of Strategy 9 from Robert Carver's *Advanced Futures Trading Strategies* (six EWMAC trend speeds, volatility targeting, forecast and instrument diversification multipliers, buffering), adapted to trade perpetual futures on crypto and tokenized real-world assets.
 
