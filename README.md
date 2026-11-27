@@ -85,7 +85,7 @@ flowchart TD
 | Sharpe ratio | 1.34 ± 0.18 | 1.43 ± 0.20 | 0.11 ± 0.45 |
 | Annual return | 34.4% | 37.5% | 2.1% |
 | Annual volatility | 25.7% | 26.2% | 19.1% |
-| Max drawdown (% of capital) | −46% | −43% | −46% |
+| Average drawdown (% of capital) | −11.9% | −10.6% | −24.6% |
 
 For comparison, the book reports a Sharpe ratio of 1.14 and an average drawdown of −11.2% for Strategy 9 on its 102-market portfolio; ours is 1.40 with an average drawdown of −11.1% on Carver's data to March 2024.
 
