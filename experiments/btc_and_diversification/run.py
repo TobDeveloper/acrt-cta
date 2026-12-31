@@ -75,6 +75,9 @@ def gain(base: pd.Series, new: pd.Series, samples: int = 2000, block: int = 30) 
 
 
 def main() -> str:
+    needed = [ROOT / "data/panel/price_series.csv", ROOT / "../ACRT-Carry/data/raw/rates/interest.csv"]
+    if missing := [str(p) for p in needed if not p.exists()]:
+        raise SystemExit("This side study needs the full data rebuild (README, option B). Missing: " + ", ".join(missing))
     v = validator("traded")
     v.cfg["strategy"]["grouping"]["method"] = "residual"    # coin clusters, as used when this was studied
     v.cfg["strategy"]["risk_target"] = 0.25    # the target used when this was studied; the final strategy now uses 15%

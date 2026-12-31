@@ -89,9 +89,10 @@ class BacktestRunner:
 
     def markdown(self, summary: dict) -> str:
         s = self.s.section("strategy")
+        unseen = s.get(f"oos_start_{s.get('dataset', 'perps')}", s.get("oos_start"))
         lines = ["# Backtest summary", "",
                  f"Capital {s.get('capital')} USD fixed, risk target {s.get('risk_target')}, execution lag "
-                 f"{s.get('execution_lag_days')} day(s), out-of-sample from {s.get('oos_start')}.", "",
+                 f"{s.get('execution_lag_days')} day(s), out-of-sample from {unseen}.", "",
                  "Steps 1-3 trade each instrument alone (medians across instruments). Steps 4-8 are portfolios.", ""]
         rows, capm_rows = [], []
         for name, m in summary.items():

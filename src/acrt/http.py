@@ -40,7 +40,7 @@ class HttpClient:
             time.sleep(wait)
         self._last_call[host] = time.monotonic()
 
-    def request(self, method: str, url: str, retries: int | None = None, as_text: bool = False, **kwargs):
+    def request(self, method: str, url: str, retries: int | None = None, as_text: bool = False, as_bytes: bool = False, **kwargs):
         host = urlparse(url).netloc
         kwargs.setdefault("timeout", self.timeout)
         attempts = retries or self.max_retries
@@ -65,7 +65,7 @@ class HttpClient:
                 continue
             if resp.status_code >= 400:
                 raise HttpError(resp.status_code, url, resp.text)
-            return resp.text if as_text else resp.json()
+            return resp.content if as_bytes else resp.text if as_text else resp.json()
         raise RuntimeError("unreachable")
 
     def get(self, url: str, params: dict | None = None, headers: dict | None = None, retries: int | None = None):
@@ -73,6 +73,9 @@ class HttpClient:
 
     def get_text(self, url: str, retries: int | None = None) -> str:
         return self.request("GET", url, retries=retries, as_text=True)
+
+    def get_bytes(self, url: str, retries: int | None = None) -> bytes:
+        return self.request("GET", url, retries=retries, as_bytes=True)
 
     def post(self, url: str, json: dict, retries: int | None = None):
         return self.request("POST", url, retries=retries, json=json)

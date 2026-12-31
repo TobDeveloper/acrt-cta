@@ -1,3 +1,4 @@
+import copy
 import dataclasses
 import math
 
@@ -317,3 +318,12 @@ def test_cscv_pbo_noise_vs_real_edge():
     edge[0] += 0.0015
     res = CSCV(10).run(edge)
     assert res["pbo"] < 0.05 and res["prob_oos_loss"] < 0.05
+
+
+def test_monte_carlo_never_sees_the_test_years_of_its_own_dataset():
+    from acrt.strategy.montecarlo import MonteCarlo
+    cfg = copy.deepcopy(CFG)
+    inp = panel()
+    cut = inp.price.index[600]
+    cfg["strategy"].update(dataset="futures", oos_start_futures=str(cut.date()), oos_start=str(inp.price.index[-1].date()))
+    assert MonteCarlo(inp, cfg).inp.price.index[-1] < cut

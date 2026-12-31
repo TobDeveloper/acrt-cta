@@ -62,7 +62,7 @@ class MonteCarlo:
         self.samples = int(mc.get("samples", 50))
         self.grid = sorted({0.0, *map(float, mc.get("buffer_grid", [0.0, 0.1, 0.2]))})
         self.boot = StationaryBootstrap(float(mc.get("mean_block_days", 20)), int(mc.get("seed", 7)))
-        self.inp = self.in_sample(inp, s.get("oos_start"))
+        self.inp = self.in_sample(inp, s.get(f"oos_start_{s.get('dataset', 'perps')}", s.get("oos_start")))
 
     @staticmethod
     def in_sample(inp: Inputs, oos_start) -> Inputs:

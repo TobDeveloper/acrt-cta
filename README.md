@@ -8,6 +8,8 @@ The repository contains:
 - a 50-year futures dataset (Carver's back-adjusted futures from pysystemtrade, 1970 to March 2024, extended to today with perps and Yahoo), used to check that the code reproduces the book;
 - the strategy, a Monte Carlo robustness check, CAPM-style alpha/beta regressions and the probability of backtest overfitting (PBO).
 
+**To replicate the results, go to [How to replicate](#how-to-replicate) at the end of this page.**
+
 **Latest version:** the strategy now follows the trend of whole asset classes ("baskets") on perps that could really be traded. See [What changed](#what-changed-since-the-last-version).
 
 Full methodology (pipeline, formulas, costs, biases handled): [`docs/methodology.md`](docs/methodology.md). Full backtest report with all tables and charts: run `python scripts/report.py` to generate `docs/backtest_report.md` and `docs/img/`.
@@ -122,6 +124,7 @@ Details: [`docs/trend_upgrade.md`](docs/trend_upgrade.md) and `experiments/`.
 - PAXG (gold inside the coin basket), OIL (a second WTI) and USTECH (a second Nasdaq-100) were counted twice and are removed.
 - A price check used the average of the whole history. It now uses past days only (27 of 261,447 market-days changed).
 - A stock split (Kioxia, September 2026) looked like a 68% loss.
+- The Monte Carlo script read futures data up to 2025; it now stops at the end of 2021, before the test period.
 - Prices agree with those of Bybit and Binance: correlation 0.999 on 230,000 market-days.
 
 ## How it works
@@ -184,11 +187,27 @@ flowchart TD
 | Forecast cap | ±20 (twice the average position) | the book |
 | Speed cost limit | 0.15 Sharpe a year | the book; funding cost included for perps |
 | FDM / IDM | from past correlations, recalculated monthly; caps 2 and 2.5 | the book's Appendix B |
-| Buffer | 10% of the average position | the book's default; Monte Carlo checks it |
+| Buffer | 10% of the average position | the book's default (Monte Carlo below shows the trade-off) |
 | Execution lag | 1 day | no look-ahead |
 | Trading costs | perps: taker fee × HIP-3 multiplier + half spread + order-book slippage; futures: Carver's half-spread + commission | scaled by volatility then vs now for past periods (book p.133) |
 
-**Why Monte Carlo.** A backtest is one draw of history, and settings estimated from it are noisy. `monte_carlo.py` rebuilds 50 alternative histories with a stationary block bootstrap: random blocks of real dates (average 20 days), **the same dates for every market**, so crashes and correlation spikes stay together. It uses in-sample data only. On each history it re-estimates the forecast scalars, FDM and IDM (to check they are stable) and measures trading cost and tracking error for buffer widths from 0 to 50%. The buffer chosen is the smallest one that captures 80% of the achievable cost saving. It is judged on cost and tracking error, never on profit, so the choice cannot be fitted to past returns.
+**Why Monte Carlo.** A backtest is one draw of history, and settings estimated from it are noisy. `monte_carlo.py` builds 50 alternative histories from random blocks of real dates (average 20 days), **the same dates for every market**, so crashes and correlations stay together. It uses only the years before the test period (futures: 1970 to 2021).
+
+| Setting, estimated in 50 histories | Typical | 90% range |
+|---|---|---|
+| Forecast scalar, fastest speed (EWMAC 2) | 14.3 | 14.2 to 14.4 |
+| Forecast scalar, slowest speed (EWMAC 64) | 2.41 | 2.31 to 2.52 |
+| FDM, all six speeds | 1.27 | 1.27 to 1.28 |
+| IDM | 2.50 | 2.49 to 2.50 (at its cap) |
+
+The settings barely move, so they do not depend on one lucky stretch of history. For the buffer, a wider band always saves cost but follows the target less closely:
+
+| Buffer | 0% | 10% | 20% | 30% | 50% |
+|---|---|---|---|---|---|
+| Trading cost a year | 6.7% | 5.2% | 4.3% | 3.7% | 2.7% |
+| Distance from the target (tracking error) | 0% | 1.8% | 3.4% | 4.9% | 7.8% |
+
+The script's own rule (the smallest buffer with 80% of the possible saving) would pick 50%. **We keep the book's 10%**, because it stays close to the signal, and the final strategy gives similar results with any buffer from 0% to 50%.
 
 ## Results of Strategy 9 (futures, 1970–2026)
 
@@ -275,62 +294,9 @@ src/acrt/          sources/ (CoinGecko, Binance, KuCoin, Hyperliquid, Yahoo, Car
                    grouping, montecarlo, pbo, run, advanced = final version, validation),
                    traded.py (live perps only), report/
 experiments/       side studies; can be deleted without breaking anything
-tests/             103 tests (fake-API end-to-end, no-look-ahead, formulas, PBO, extension)
+tests/             104 tests (fake-API end-to-end, no-look-ahead, formulas, PBO, extension)
 docs/              methodology.md, trend_upgrade.md (final version), backtest_report.md, img/
 ```
-
-## Replicating this repository step by step
-
-**Needs:** Python 3.10+, a CoinGecko Pro API key, and about 1 GB of disk. Binance futures endpoints are geo-blocked in some regions (Hong Kong included); the pipeline then skips them automatically.
-
-1. **Install**
-   ```bash
-   git clone <this repo> ACRT-CTA && cd ACRT-CTA
-   python3 -m venv .venv && source .venv/bin/activate
-   pip install -r requirements.txt
-   cp .env.example .env              # paste COINGECKO_API_KEY; optional HL_ADDRESS (public address only)
-   python scripts/check_connection.py
-   python -m pytest tests -q         # 103 tests, no internet needed
-   ```
-2. **Perp universe** (Hyperliquid markets, classes, backfill symbols; review `config/universe.csv` afterwards)
-   ```bash
-   python scripts/discover_universe.py
-   python scripts/pull_categories.py
-   ```
-3. **Prices and funding** (funding takes a few hours the first time; reruns only fetch what is new)
-   ```bash
-   python scripts/pull_prices.py
-   python scripts/pull_funding.py
-   ```
-4. **Clean daily panel** (`data/panel/`: prices, funding, funding-adjusted returns, eligibility; reports in `data/reports/`)
-   ```bash
-   python scripts/build_dataset.py
-   ```
-5. **Trading costs** (leave the recorder running for 1–2 weeks, then build the cost table)
-   ```bash
-   python scripts/snapshot_costs.py --loop --every 60
-   python scripts/build_costs.py
-   ```
-6. **50-year futures dataset** (run after step 4 so perps can extend it past March 2024)
-   ```bash
-   python scripts/pull_futures.py
-   ```
-7. **Backtest and checks** (`strategy.dataset` in `config/settings.yaml`: `futures` or `perps`)
-   ```bash
-   python scripts/backtest.py --steps 1 2 3 4 5 6 7 8   # data/backtest/summary.md
-   python scripts/monte_carlo.py                         # buffer choice and stability
-   python scripts/pbo.py                                 # probability of backtest overfitting
-   python scripts/report.py                              # docs/backtest_report.md and docs/img/
-   ```
-
-8. **Final version on live perps** (needs Bybit and Binance history from the carry project, cloned next to this folder as `ACRT-Carry`)
-   ```bash
-   (cd ../ACRT-Carry && python scripts/pull_venues.py --start 2020-01-01)
-   python scripts/build_traded.py      # data/panel_traded: only markets that could be traded
-   python scripts/improve_trend.py     # about 20 minutes; refreshes docs/trend_upgrade.md
-   ```
-
-Every step writes a log to `logs/` and can be rerun safely. `data/`, `logs/` and `.env` are not committed.
 
 ## Limitations
 
@@ -341,3 +307,103 @@ Every step writes a log to `logs/` and can be rerun safely. `data/`, `logs/` and
 - Only 56 of 169 futures markets continue past March 2024; non-US equity indices continue on cash indices.
 - Carver designed Strategy 9 knowing data up to 2021, so only 2022 onward is truly unseen by the design.
 - Hyperliquid's minimum order size is a $10 placeholder (unverified).
+
+## How to replicate
+
+There are two ways. **Option A is enough to check every result of the strategy.**
+
+| | Option A: use our data | Option B: rebuild the data |
+|---|---|---|
+| Time | about 5 minutes | about one night |
+| Needs | `acrt-cta-data.zip` (ask us, it is not on GitHub) and about 4 GB of free memory | a CoinGecko Pro key |
+| Result | exactly the numbers in this README | nearly the same, because newer days and today's spreads are included |
+
+Both need **Python 3.10 or newer** and **Git**. On Windows, type `python` instead of `python3`, and `.venv\Scripts\activate` instead of `source .venv/bin/activate`.
+
+### Option A: use our data
+
+**1. Get the code**
+```bash
+git clone https://github.com/TobDeveloper/acrt-cta.git ACRT-CTA
+cd ACRT-CTA
+```
+
+**2. Unzip the data into this folder.** Type `unzip ` with a space, drag the zip into the terminal and press Enter:
+```bash
+unzip /path/to/acrt-cta-data.zip
+```
+`ls data` must now show `panel_futures` and `panel_traded`.
+
+**3. Install**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+**4. Check the final strategy** (under a minute)
+```bash
+python quick_check.py
+```
+It must end with **`Replicated: every Sharpe matches the README.`**
+
+**5. Go deeper** (each one is optional)
+
+| Command | What it does | Time | Result |
+|---|---|---|---|
+| `python scripts/improve_trend.py` | the full report: all versions, PBO, sensitivity, charts | about 20 min | `docs/trend_upgrade.md` |
+| `python scripts/backtest.py --steps 8` | Strategy 9 on 50 years of futures | 1 min | `data/backtest/summary.md` |
+| `python scripts/pbo.py` | PBO of Strategy 9 | 3 min | `data/backtest/pbo.json` |
+| `python scripts/monte_carlo.py` | stability of the settings in 50 shuffled histories | 30 min | `data/backtest/monte_carlo_choice.json` |
+| `python scripts/report.py` | futures report with charts | 1 min | `docs/backtest_report.md` |
+| `python -m pytest tests -q` | 104 tests, no internet needed | 10 sec | |
+
+### Option B: rebuild the data from the sources
+
+**1. Get both projects.** Keep these exact folder names, next to each other. The second one downloads the Bybit and Binance history.
+```bash
+git clone https://github.com/TobDeveloper/acrt-cta.git ACRT-CTA
+git clone https://github.com/TobDeveloper/acrt-pure-carry.git ACRT-Carry
+cd ACRT-CTA
+```
+
+**2. Install and add the key**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+Open `.env` in a text editor, paste the CoinGecko Pro key, save, then test the connections:
+```bash
+python scripts/check_connection.py
+```
+
+**3. Download.** Keep the computer awake: funding took us about 9 hours. If something stops, run the same command again, it continues where it was.
+```bash
+python scripts/pull_prices.py
+python scripts/pull_funding.py
+python scripts/build_dataset.py
+python scripts/snapshot_costs.py
+python scripts/build_costs.py
+python scripts/pull_futures.py
+(cd ../ACRT-Carry && python scripts/pull_venues.py)
+```
+
+**4. Build the live-perp data and run the report**
+```bash
+python scripts/build_traded.py
+python scripts/improve_trend.py
+```
+Do not run `discover_universe.py` for a replication: it makes a new market list, and the list we used is already in `config/universe.csv`. Use a separate folder for option B, so it does not overwrite the data of option A.
+
+### If something goes wrong
+
+| Message | Fix |
+|---|---|
+| `The data is missing` | unzip `acrt-cta-data.zip` inside the `ACRT-CTA` folder |
+| `No module named ...` | `source .venv/bin/activate`, then `pip install -r requirements.txt` |
+| `Does NOT match the README` | the code or the data is from another version: `git pull`, and unzip the data again |
+| an exchange `cannot be reached` or HTTP 451 | the exchange blocks that country or network. The script skips it |
+
+Every step writes a log to `logs/`. `data/`, `logs/` and `.env` are never committed.

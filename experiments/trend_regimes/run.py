@@ -1,7 +1,8 @@
 """Is the weak result since 2024 explained by fewer trends? Trend and carry are looked at separately, never mixed.
 Changes nothing in the strategy; the folder can be deleted.
 
-Usage: python experiments/trend_regimes/run.py [carry returns.csv]"""
+Usage: python experiments/trend_regimes/run.py [carry returns.csv]
+Without the ACRT-Carry project next to this one, the carry rows are left out."""
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -79,14 +80,14 @@ def expected_since_split(r: pd.Series, level: pd.Series, split, samples: int = 4
 def main() -> str:
     v = validator("traded")
     trend, mixed, hedged = (v.returns(p) for p in (v.final, replace(v.final, coin_weight=0.5), replace(v.final, btc_hedge=1.0)))
-    carry = pd.read_csv(CARRY, index_col=0, parse_dates=True)["return"]
+    carry = pd.read_csv(CARRY, index_col=0, parse_dates=True)["return"] if CARRY.exists() else pd.Series(dtype=float, index=pd.DatetimeIndex([], tz="UTC"))
     t = trendiness(v)
     kind = pd.qcut(t.rank(method="first"), 3, labels=KINDS)
     days = pd.Series(month(trend.index).map(kind).astype(object), trend.index)
     level = volatility_level(v).astype(object)
     cut = lambda r, name: {f"{name}, 2020-23": r[r.index < v.split], f"{name}, 2024 on": r[r.index >= v.split]}
     shown = {**cut(trend, "trend"), **cut(mixed, "50% own trend + 50% basket"), **cut(hedged, "trend with Bitcoin hedge")}
-    both = {"carry, May 2023 on": carry, "carry, 2024 on": carry.loc["2024":]}
+    both = {"carry, May 2023 on": carry, "carry, 2024 on": carry[carry.index >= v.split]} if len(carry) else {}
     falls = pd.DataFrame({name: dict(zip(["fall in yearly return", "because such days became rarer", "because the same kind of day earned less"],
                                          (f"{x:+.1%}" for x in split_of_the_fall(trend, g, v.split, o))))
                           for name, g, o in (("trending or choppy months", days, KINDS), ("calm or wild days", level, LEVELS))}).T.rename_axis("split by")
@@ -101,7 +102,9 @@ def main() -> str:
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.6), sharey=True)
     for ax, group, order, title in ((axes[0], days, KINDS, "By kind of month (known only afterwards)"), (axes[1], level, LEVELS, "By Bitcoin's volatility (known the day before)")):
-        for i, (r, color, label) in enumerate(((trend[trend.index < v.split], "#8a8f98", "trend, 2020 to 2023"), (trend[trend.index >= v.split], "#2a78d6", "trend, 2024 on"), (carry.loc["2024":], "#1baf7a", "carry, 2024 on"))):
+        lines = [(trend[trend.index < v.split], "#8a8f98", "trend, 2020 to 2023"), (trend[trend.index >= v.split], "#2a78d6", "trend, 2024 on")]
+        lines += [(both["carry, 2024 on"], "#1baf7a", "carry, 2024 on")] if both else []
+        for i, (r, color, label) in enumerate(lines):
             g = group.reindex(r.index).to_numpy()
             bars = ax.bar(np.arange(3) + (i - 1) * 0.27, [r[g == k].mean() * 36500 for k in order], width=0.25, color=color, label=label)
             ax.bar_label(bars, fmt="%.0f%%", fontsize=8.5, padding=2)

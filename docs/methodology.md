@@ -157,7 +157,7 @@ Extending the universe backwards would need delisted coins from CoinGecko's inac
 ```bash
 python scripts/backtest.py                         # Strategy 9 + CAPM vs BTC and the long-only portfolio
 python scripts/backtest.py --steps 1 2 3 4 5 6 7 8 # every build step, for comparison
-python scripts/monte_carlo.py                      # bootstrap: scalar/FDM/IDM stability + buffer choice
+python scripts/monte_carlo.py                      # bootstrap: scalar/FDM/IDM stability, cost against tracking error of the buffer
 ```
 
 All formulas use a 365-day calendar grid (√365 to annualise). Every estimate used on day t comes from data up to t−1.
@@ -181,7 +181,7 @@ All formulas use a 365-day calendar grid (√365 to annualise). Every estimate u
 | Trading cost | taker fee × HIP-3 multiplier + builder fee + impact from the order-book curve (half spread at size 0, linear between measured sizes, square-root law beyond the book). Spread and slippage on day t = today's measured value × σ%(t) ÷ σ%(today), clipped to 0.2–5× (book p.133: spreads widen when markets are volatile); slippage also uses order size × ADV(today) ÷ ADV(t). Fees stay a fixed %. The rule and instrument cost filters use the same day-t cost. |
 | Metrics | Sharpe SE = √((1 + SR²/2)/years); tail ratios on demeaned returns ÷ 4.43 (normal = 1); CAPM alpha (annualised), t-stats, beta, R² |
 
-Monte Carlo: Politis–Romano stationary bootstrap (mean block 20 days) with the same dates drawn for every instrument, in-sample only. Scalars, FDM and IDM are reported as stability checks. The buffer is the smallest F that captures 80% of the achievable cost saving, judged on cost and tracking error, never on P&L.
+Monte Carlo: Politis–Romano stationary bootstrap (mean block 20 days) with the same dates drawn for every instrument, in-sample only. Scalars, FDM and IDM are reported as stability checks. For each buffer width it reports trading cost and tracking error, never P&L. Its rule (the smallest F that captures 80% of the achievable cost saving) picks 50%; the strategy keeps the book's 10%.
 
 Asset classes follow the book's Jumbo portfolio: bonds & rates, equity (indices only), FX, metals & crypto (crypto is a sub-group of metals, as in the book), energies, agricultural, volatility. Each instrument's class and sub-group (for example US / Asian equity, precious / industrial / crypto metals) is in `config/book_classes.csv`. Single stocks, ETFs and pre-IPO perps are not in the book's classes and are left out. Duplicate venues of the same market are left out of the map. A class only gets weight on days it has at least one eligible instrument.
 

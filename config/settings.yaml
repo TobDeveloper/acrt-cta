@@ -144,7 +144,7 @@ strategy:
   forecast_cap: 20
   fdm_cap: 2.0                  # book appendix B: cap the FDM at 2
   idm_cap: 2.5                  # book appendix B: cap the IDM at 2.5
-  buffer_fraction: 0.10         # Monte Carlo (script 08) suggests a value; change it here
+  buffer_fraction: 0.10         # the book's default; scripts/monte_carlo.py shows cost against tracking error
   rule_cost_budget_sr: 0.15     # step 8 rule filter
   bh_cost_budget_sr: 0.10       # step 3/4 buy-and-hold filter
   impact_model: true            # size-dependent slippage from the order-book impact curve
