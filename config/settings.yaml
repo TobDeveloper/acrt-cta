@@ -116,6 +116,25 @@ costs:
   turnover_scale: 1.4258        # 365/256: Carver's turnovers are per 256 trading days; our grid has 365
 
 # ---------------------------------------------------------------------------
+# Traded panel (scripts/build_traded.py): only markets with a live, liquid perp on that day, since 2020
+# ---------------------------------------------------------------------------
+traded_panel:
+  venue_data: ../ACRT-Carry/data/raw/venues   # Bybit and Binance history, from ACRT-Carry/scripts/pull_venues.py
+  venue_order: [bybit, binance]     # used where Hyperliquid has no liquid perp
+  classes: [crypto, equity, commodity, fx]
+  class_map: {equity_index: equity, etf: equity}
+  exclude: [SOXS, SOXL_etf, SOXL_equity, NVDL, MUU, SNXX, KORU, VIX, VOL, BVIV, TLT, STRC,
+            PAXG, OIL, USTECH]   # inverse, leveraged, volatility, bond-like; last three = second copies of gold, WTI and Nasdaq-100
+  splits: {KIOXIA: [2026-09-29, 3]}  # applied only if the jump is still in the data
+  min_volume_usd: 1000000           # 30-day average, as known on each day
+  min_age_days: 14
+  min_history_days: 60
+  min_match_days: 10
+  min_match_corr: 0.9
+  max_price_gap: 0.05
+  min_crypto_fee: 0.00055           # highest entry-level taker fee of the three exchanges, applied to every coin
+
+# ---------------------------------------------------------------------------
 # Strategy (src/acrt/strategy, scripts 07/08)
 # ---------------------------------------------------------------------------
 strategy:
@@ -154,8 +173,32 @@ strategy:
     recalc: YS                  # yearly, using only data before the recalc date
   oos_start_futures: "2022-01-01"   # futures: data after the book's own backtest; perps use oos_start
   oos_start: "2026-01-01"       # held-out period: never look at it while designing
+  basket_leaders: {crypto: BTC, equity: NASDAQ100}   # stands in for a class basket before its first perps existed
   monte_carlo:
     samples: 50
     mean_block_days: 20         # stationary bootstrap mean block length
     buffer_grid: [0.0, 0.05, 0.10, 0.15, 0.20, 0.30, 0.50]
     seed: 7
+
+# ---------------------------------------------------------------------------
+# Improved trend (src/acrt/strategy/advanced.py, scripts/improve_trend.py)
+# One value for all markets. Nothing here is fitted per market.
+# ---------------------------------------------------------------------------
+trend_upgrade:
+  taper_peak: 1.75                  # tested only, the final version has no taper: largest position at 1.75 standard deviations, alpha = 0.16
+  coin_weights: [0.5, 0.3, 0.0]     # share of the market's own trend; the rest is its asset-class basket
+  final: {taper_peak: null, coin_weight: 0.0, buffer: 0.10, max_weight: 0.10}
+  traded:                           # live perps: design on 2020-2023, check on 2024 onwards
+    start: "2020-01-01"
+    split: "2024-01-01"
+    strategy: {dataset: traded, skip_small_orders: true, risk_target: 0.15}
+    grouping: none                  # every coin gets the same risk; yearly clusters made results depend on tiny price differences
+  futures:                          # 169 futures markets, an independent check
+    start: "1970-01-01"
+    split: "2022-01-01"
+    strategy: {dataset: futures, risk_target: 0.15}
+    grouping: book
+  grid:
+    taper_peak: [null, 1.5, 1.75, 2.0, 2.5]
+    coin_weight: [1.0, 0.5, 0.3, 0.0]
+    buffer: [0.10, 0.20, 0.30]

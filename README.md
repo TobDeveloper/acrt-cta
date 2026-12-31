@@ -8,7 +8,121 @@ The repository contains:
 - a 50-year futures dataset (Carver's back-adjusted futures from pysystemtrade, 1970 to March 2024, extended to today with perps and Yahoo), used to check that the code reproduces the book;
 - the strategy, a Monte Carlo robustness check, CAPM-style alpha/beta regressions and the probability of backtest overfitting (PBO).
 
+**Latest version:** the strategy now follows the trend of whole asset classes ("baskets") on perps that could really be traded. See [What changed](#what-changed-since-the-last-version).
+
 Full methodology (pipeline, formulas, costs, biases handled): [`docs/methodology.md`](docs/methodology.md). Full backtest report with all tables and charts: run `python scripts/report.py` to generate `docs/backtest_report.md` and `docs/img/`.
+
+## What changed since the last version
+
+The last version on GitHub (27 November 2026) was Strategy 9 as in the book, tested on 50 years of futures. That part is unchanged, and its results below still hold. New is an improved strategy, tested on live perps since 2020.
+
+| | Before | Now | Why |
+|---|---|---|---|
+| Signal | each market's own trend | **the trend of its asset class** (all coins together, all stocks together) | a cleaner signal: the average of many markets has less noise |
+| Carry in the signal | - | **none**: the signal uses price moves only | carry is a separate strategy. The profit still includes the funding really paid or received |
+| Largest risk per market | no limit | **10%** | with few liquid stock perps, one market could get half of the risk |
+| Risk target | 25% | **15%** | smaller drawdowns |
+| Risk between coins | the book's groups | **every coin gets the same risk** | clusters of similar coins were tried too, but tiny price differences reshuffled them and changed the result |
+| Markets tested | any market with price history | **only live, liquid perps** on Hyperliquid, Bybit or Binance, with the funding of that exchange | no trades that were impossible at the time |
+| Check on unseen years | 2022 on (futures) | designed on 2020 to 2023, checked on 2024 to 2026 | |
+
+### Results on live perps
+
+![Trend on live perps](docs/img/trend_upgrade_equity.png)
+
+After fees, spread, slippage and funding, $100,000 fixed, 15% risk target, up to 26 November 2026. Drawdowns are in % of the starting capital.
+
+| | Strategy 9, 2020-23 | **Final, 2020-23** | Strategy 9, 2024 on | **Final, 2024 on** |
+|---|---|---|---|---|
+| Sharpe | 0.56 | **1.13** | -0.57 | **-0.16** |
+| Return a year | 8.2% | **20.4%** | -9.7% | **-2.6%** |
+| Volatility | 14.7% | **18.1%** | 17.1% | **16.1%** |
+| Average drawdown | -9.1% | **-10.6%** | -22.0% | **-20.9%** |
+| Worst drawdown | -24.7% | **-26.4%** | -51.2% | **-36.1%** |
+
+**Trend on perps has not made money since 2024.** The new version loses less than Strategy 9, but it still loses. Calmer, choppier markets explain much of it: see [Why is 2024 onwards weak?](#why-is-2024-onwards-weak)
+
+Alpha and beta of the final version against Bitcoin:
+
+| Period | α (annual) | t(α) | β | R² |
+|---|---|---|---|---|
+| 2020 to 2023 | 16.8% | 1.92 | 0.08 | 0.08 |
+| 2024 on | -3.8% | -0.41 | 0.07 | 0.04 |
+| All | 8.1% | 1.27 | 0.07 | 0.06 |
+
+A t-statistic below 2 means that luck cannot be ruled out.
+
+### Why is 2024 onwards weak?
+
+**Mainly because markets became calmer and choppier. The strategy still earns in trending months and loses in choppy ones, as before.**
+
+![When trend earns](docs/img/trend_regimes.png)
+
+| Return a year | choppy months | middle | trending months |
+|---|---|---|---|
+| Perps, 2020 to 2023 | -20% | -1% | **+76%** |
+| Perps, 2024 on | -14% | -4% | **+12%** |
+| Futures, 1970 to 2009 | -5% | +19% | **+51%** |
+| Futures, 2010 to 2021 | +1% | 0% | **+53%** |
+| Futures, 2022 on | -13% | -3% | **+38%** |
+
+1. **The pattern is the same in every period.** Trending months pay, choppy months cost money. This is how trend following is meant to work, and 50 years of futures show the same.
+2. **Markets became calmer.** Bitcoin's volatility was low (compared with its own past) on 74% of the days since 2024, against 40% before. Trend earns little on calm days: -1% a year in 2020-23, -9% since 2024.
+3. **Choppy months became more common than trending ones:** 13 against 11 since 2024, 15 against 17 before.
+
+**How much does this explain?**
+
+| Return a year | |
+|---|---|
+| Really earned in 2020 to 2023 | +20.4% |
+| Expected since 2024, if it behaved as in 2020-23 on equally calm or wild days | +8.5% |
+| Really earned since 2024 | -2.6% |
+| Gap | 11 points; 90% range -12 to +34 |
+
+Calmer markets alone more than halve the expected return. The remaining gap is within normal luck, so the later years do **not** show that the strategy failed out of sample.
+
+**They do not prove that it works either.** Trending months pay less than before (+12% instead of +76%, only 11 months), the return since 2024 is still negative, and whether a month was trending is only known afterwards. More data is needed to confirm that profits return when markets trend again.
+
+Bars for wild days since 2024 rest on only 29 days. Carry is our separate project, shown for comparison only.
+
+### Overfitting (PBO) and other checks
+
+| Check | Result |
+|---|---|
+| **Probability of backtest overfitting** (60 variants, 12,870 splits) | **41%**. 0% is ideal, 50% means the backtest cannot pick a good variant |
+| Chance that the best variant loses on unseen data | 16% |
+| Best variant of 2020-23 | Sharpe 1.19, then -0.11 since 2024 (6th of 60) |
+| Better than Strategy 9 in 2,000 reshuffled histories | 92% (2020-23), 74% (2024 on); 95% would be convincing |
+| 169 futures markets, Sharpe against Strategy 9 | 1.39 against 1.43 (1970-2021), 0.41 against 0.11 (2022 on) |
+| Random price noise of 0.05% | Sharpe since 2024 between -0.17 and -0.14 |
+| Trading 2 or 3 days late | -0.15 and 0.00 since 2024 |
+| Costs doubled | 1.05 (2020-23), -0.42 (2024 on) |
+| Without the 5 best markets | 0.84 (2020-23), -0.23 (2024 on) |
+| Without the best quarter (early 2021) | 0.45 (2020-23) |
+
+Basket only was chosen after both periods had been seen, so 2024 to 2026 is no longer a fully clean test. Only new data can confirm it.
+
+![Sensitivity](docs/img/trend_upgrade_sensitivity.png)
+
+### Tested and not used
+
+| Idea | Why not |
+|---|---|
+| Bell-curve taper (smaller positions in extreme trends) | no reliable gain |
+| 50% own trend + 50% basket | lower Sharpe than basket only in both periods |
+| Bitcoin hedge | smaller drawdown, but it removes the moves trend is meant to catch: Sharpe -0.52 since 2024 |
+| Trend measured against Bitcoin | lost the gains of 2020 to 2023 |
+| Volatility adjustment, normalised trend (book strategies 12, 13, 17) | small or no gain |
+| Cutting positions when funding is expensive | better since 2024, worse before |
+
+Details: [`docs/trend_upgrade.md`](docs/trend_upgrade.md) and `experiments/`.
+
+### Errors found and fixed
+
+- PAXG (gold inside the coin basket), OIL (a second WTI) and USTECH (a second Nasdaq-100) were counted twice and are removed.
+- A price check used the average of the whole history. It now uses past days only (27 of 261,447 market-days changed).
+- A stock split (Kioxia, September 2026) looked like a 68% loss.
+- Prices agree with those of Bybit and Binance: correlation 0.999 on 230,000 market-days.
 
 ## How it works
 
@@ -44,6 +158,8 @@ The futures sub-groups come from `config/futures.yaml`, the perp ones from `conf
 
 ### 3. Strategy
 
+This is Strategy 9, the base. The final version replaces the price in the second box by the index of the asset class (the average of `daily price move / yesterday's volatility` over the markets tradable the day before), limits each market to 10% of the risk, and uses a 15% risk target.
+
 ```mermaid
 flowchart TD
     P["Daily price at 00:00 UTC<br/>back-adjusted for futures"] --> V["Risk: blended volatility<br/>0.7 x 32-day EW + 0.3 x 10-year average<br/>annualised with sqrt 365, yesterday's value"]
@@ -74,7 +190,7 @@ flowchart TD
 
 **Why Monte Carlo.** A backtest is one draw of history, and settings estimated from it are noisy. `monte_carlo.py` rebuilds 50 alternative histories with a stationary block bootstrap: random blocks of real dates (average 20 days), **the same dates for every market**, so crashes and correlation spikes stay together. It uses in-sample data only. On each history it re-estimates the forecast scalars, FDM and IDM (to check they are stable) and measures trading cost and tracking error for buffer widths from 0 to 50%. The buffer chosen is the smallest one that captures 80% of the achievable cost saving. It is judged on cost and tracking error, never on profit, so the choice cannot be fitted to past returns.
 
-## Results (futures, 1970–2026)
+## Results of Strategy 9 (futures, 1970–2026)
 
 169 futures markets in the book's seven asset classes, $100k fixed capital, 25% annual risk target, one-day execution lag, trading costs from Carver's spread and commission data scaled by volatility for past periods. Every estimate (volatility, forecast scalars, FDM, IDM, weights) uses past data only.
 
@@ -156,9 +272,11 @@ config/            settings.yaml, universe and asset-class maps, futures and ext
 scripts/           one script per pipeline step (see below)
 src/acrt/          sources/ (CoinGecko, Binance, KuCoin, Hyperliquid, Yahoo, Carver), cleaning,
                    stitching, panel, costs, futures dataset, strategy/ (core, engine, steps,
-                   grouping, montecarlo, pbo, run), report/
-tests/             87 tests (fake-API end-to-end, no-look-ahead, formulas, PBO, extension)
-docs/              methodology.md, backtest_report.md, img/
+                   grouping, montecarlo, pbo, run, advanced = final version, validation),
+                   traded.py (live perps only), report/
+experiments/       side studies; can be deleted without breaking anything
+tests/             103 tests (fake-API end-to-end, no-look-ahead, formulas, PBO, extension)
+docs/              methodology.md, trend_upgrade.md (final version), backtest_report.md, img/
 ```
 
 ## Replicating this repository step by step
@@ -172,7 +290,7 @@ docs/              methodology.md, backtest_report.md, img/
    pip install -r requirements.txt
    cp .env.example .env              # paste COINGECKO_API_KEY; optional HL_ADDRESS (public address only)
    python scripts/check_connection.py
-   python -m pytest tests -q         # 87 tests, no internet needed
+   python -m pytest tests -q         # 103 tests, no internet needed
    ```
 2. **Perp universe** (Hyperliquid markets, classes, backfill symbols; review `config/universe.csv` afterwards)
    ```bash
@@ -205,10 +323,19 @@ docs/              methodology.md, backtest_report.md, img/
    python scripts/report.py                              # docs/backtest_report.md and docs/img/
    ```
 
+8. **Final version on live perps** (needs Bybit and Binance history from the carry project, cloned next to this folder as `ACRT-Carry`)
+   ```bash
+   (cd ../ACRT-Carry && python scripts/pull_venues.py --start 2020-01-01)
+   python scripts/build_traded.py      # data/panel_traded: only markets that could be traded
+   python scripts/improve_trend.py     # about 20 minutes; refreshes docs/trend_upgrade.md
+   ```
+
 Every step writes a log to `logs/` and can be rerun safely. `data/`, `logs/` and `.env` are not committed.
 
 ## Limitations
 
+- Live perps: Bybit and Binance only list perps that still exist, so 2020 to 2023 is probably a bit too good.
+- Live perps: spreads come from a few order-book recordings in late 2026, scaled back by volatility and volume.
 - Before a perp existed, perp markets are backtested on backfilled spot, index or futures prices with funding set to 0.
 - Carver's futures list contains markets that trade today (some survivorship bias, as the book also notes).
 - Only 56 of 169 futures markets continue past March 2024; non-US equity indices continue on cash indices.

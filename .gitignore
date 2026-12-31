@@ -13,3 +13,6 @@ docs/img/*
 docs/backtest_report.md
 *.png
 !docs/img/data_funnel.png
+!docs/img/trend_*.png
+!experiments/**/*.png
+experiments/**/*.csv

@@ -1,0 +1,21 @@
+{
+  "pbo": {
+    "pbo": 0.6153846153846154,
+    "median_logit": -0.4054651081081643,
+    "prob_oos_loss": 0.0728049728049728,
+    "degradation_slope": -0.8516093129365091,
+    "mean_is_sharpe_of_winner": 0.8987011333088962,
+    "mean_oos_sharpe_of_winner": 0.4721099114479075,
+    "splits": 12870,
+    "variants": 64,
+    "blocks": 16
+  },
+  "curse": {
+    "best on design years": "final, calm True, adjusted False, cut 0",
+    "its Sharpe, design years": 1.48,
+    "its Sharpe, check years": -0.27,
+    "its rank in the check years": "44 of 64",
+    "average Sharpe of all variants, design": 1.05,
+    "average Sharpe of all variants, check": -0.14
+  }
+}

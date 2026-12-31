@@ -48,7 +48,8 @@ class InputLoader:
         self.s = settings
         self.scfg = settings.section("strategy")
         self.dataset = self.scfg.get("dataset", "perps")
-        self.panel_dir = settings.data_dir / "panel_futures" if self.dataset == "futures" else settings.panel_dir
+        folders = {"futures": settings.data_dir / "panel_futures", "traded": settings.data_dir / "panel_traded"}
+        self.panel_dir = folders.get(self.dataset, settings.panel_dir)
 
     def _panel(self, name: str) -> pd.DataFrame:
         return pd.read_csv(self.panel_dir / f"{name}.csv", index_col="time_utc", parse_dates=["time_utc"])
@@ -60,12 +61,15 @@ class InputLoader:
             fc = fc.loc[[c for c in price.columns if c in fc.index]]
             classes, groups, keep, u = fc["book_class"], fc["book_group"], list(fc.index), None
             notes = [f"dataset: Carver back-adjusted futures, book asset classes {classes.value_counts().to_dict()}"]
+        elif self.dataset == "traded":
+            classes = pd.read_csv(self.panel_dir / "classes.csv", dtype=str).set_index("instrument")["asset_class"]
+            groups, keep, notes = None, list(classes.index), [f"dataset: live liquid perps only, {classes.value_counts().to_dict()}"]
         else:
             u = pd.read_csv(self.s.universe_file, dtype=str).fillna("")
             u = u[u["include"].isin(TRUE)].set_index("instrument")
             classes, groups, keep, notes = self._perp_classes(u, price.columns)
         price, funding, ret, elig = (x.reindex(columns=keep) for x in (price, funding, ret, elig))
-        if self.scfg.get("eligibility", "perp") == "backfill":
+        if self.scfg.get("eligibility", "perp") == "backfill" and self.dataset != "traded":
             n = int(self.scfg.get("backfill_min_history_days", 60))
             elig = price.notna() & (price.notna().cumsum() >= n)
             notes.append(f"eligibility: backfill (any market with {n}+ days of price history counts as tradable; "
